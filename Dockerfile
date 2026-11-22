@@ -1,4 +1,4 @@
-FROM php:8.3-apache
+FROM php:8.5-apache
 RUN apt-get update && apt-get install -y --no-install-recommends libonig-dev libsqlite3-dev libzip-dev unzip git \
     && docker-php-ext-install -j2 zip \
     && a2enmod rewrite headers \
