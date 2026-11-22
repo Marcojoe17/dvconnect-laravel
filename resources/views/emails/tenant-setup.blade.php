@@ -1,0 +1,1 @@
+<h1>Welcome to DVConnect, {{ $tenantName }}</h1><p>Your downpayment has been confirmed and your assigned unit is {{ $unitName }}.</p><p><a href="{{ $setupUrl }}">Set up your tenant account</a></p><p>Choose your own password using this one-use link within 48 hours. If you did not request this account, contact the owner.</p>

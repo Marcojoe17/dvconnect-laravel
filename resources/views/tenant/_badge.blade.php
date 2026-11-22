@@ -1,0 +1,1 @@
+<span class="badge {{ in_array($status, ['completed', 'paid', 'confirmed', 'resolved', 'approved', 'active', 'available']) ? 'badge-ok' : (in_array($status, ['overdue', 'rejected', 'unpaid', 'declined', 'ended', 'cancelled']) ? 'badge-bad' : 'badge-pending') }}">{{ ucfirst(str_replace('_', ' ', $status)) }}</span>

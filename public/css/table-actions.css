@@ -1,0 +1,34 @@
+/* Clear, compact actions for admin and tenant tables. */
+.tenant-table td.dv-action-cell { vertical-align: middle; min-width: 130px; }
+.dv-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+.dv-actions > form { display: inline-flex; margin: 0; }
+.tenant-table td .dv-row-action {
+  --action-ink: #37576d; --action-bg: #edf3f6; --action-border: #d9e4eb;
+  display: inline-flex; position: relative; align-items: center; justify-content: center;
+  gap: 7px; min-height: 36px; padding: 7px 11px; margin: 0;
+  font-family: inherit; font-size: .73rem; font-weight: 600; line-height: 1.35;
+  white-space: nowrap; text-decoration: none; letter-spacing: 0;
+  border: 1px solid var(--action-border); border-radius: 9px;
+  color: var(--action-ink); background: var(--action-bg);
+  cursor: pointer; box-shadow: 0 2px 4px rgb(27 43 55 / 3%);
+  transition: transform .17s ease, box-shadow .17s ease, filter .17s ease;
+}
+.tenant-table td .dv-action-edit { --action-ink: #315d8f; --action-bg: #eef4fc; --action-border: #d7e4f5; }
+.tenant-table td .dv-action-tenants { --action-ink: #7b5b25; --action-bg: #fbf4e4; --action-border: #ead9b6; }
+.tenant-table td .dv-action-view { --action-ink: #36566f; --action-bg: #edf3f6; --action-border: #d9e4eb; }
+.tenant-table td .dv-action-bill { --action-ink: #296678; --action-bg: #eaf6f7; --action-border: #cfe9eb; }
+.tenant-table td .dv-action-verify { --action-ink: #2f6d4a; --action-bg: #eaf5ed; --action-border: #cfe7d7; }
+.tenant-table td .dv-action-respond { --action-ink: #65518b; --action-bg: #f2eef8; --action-border: #e0d7ee; }
+.tenant-table td .dv-action-download { --action-ink: #3c657b; --action-bg: #eef5f8; --action-border: #d8e7ee; }
+.tenant-table td .dv-action-danger { --action-ink: #a63f3b; --action-bg: #fff1ee; --action-border: #efd0ca; }
+.tenant-table td .dv-row-action:hover { color: var(--action-ink); text-decoration: none; background: var(--action-bg); border-color: var(--action-border); }
+.tenant-table td .dv-row-action:focus-visible { outline: 3px solid #b89b68; outline-offset: 3px; }
+.dv-action-icon { width: 15px; height: 15px; display: block; flex: 0 0 auto; }
+.dv-action-label { display: inline-block; }
+@media (hover: hover) {
+  .tenant-table td .dv-row-action:hover:not([aria-disabled=true]):not(:disabled) { transform: translateY(-2px); filter: brightness(.98); box-shadow: 0 5px 10px rgb(27 43 55 / 10%); }
+}
+.tenant-table td .dv-row-action:active:not([aria-disabled=true]):not(:disabled) { transform: translateY(0) scale(.975); box-shadow: none; }
+.tenant-table td .dv-row-action[aria-disabled=true], .tenant-table td .dv-row-action:disabled { opacity: .55; cursor: not-allowed; }
+@media (pointer: coarse) { .tenant-table td .dv-row-action { min-height: 44px; padding: 10px 13px; } }
+@media (prefers-reduced-motion: reduce) { .tenant-table td .dv-row-action { transition: none; } .tenant-table td .dv-row-action:hover:not([aria-disabled=true]):not(:disabled), .tenant-table td .dv-row-action:active:not([aria-disabled=true]):not(:disabled) { transform: none; } }

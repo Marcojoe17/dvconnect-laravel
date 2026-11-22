@@ -1,0 +1,73 @@
+<?php
+use App\Http\Controllers\Admin\ApplicationController;
+use App\Http\Controllers\Admin\BillingController;
+use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\InquiryController;
+use App\Http\Controllers\Admin\OperationsController;
+use App\Http\Controllers\Admin\RoomController;
+use App\Http\Controllers\Admin\TenantController;
+use App\Http\Controllers\PasswordResetController;
+use App\Http\Middleware\EnsureAdmin;
+use Illuminate\Support\Facades\Route;
+
+Route::middleware(['auth', EnsureAdmin::class])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+    Route::resource('rooms', RoomController::class);
+    Route::get('/reservations', [\App\Http\Controllers\Admin\ReservationController::class,'index'])->name('reservations.index');
+    Route::get('/reservations/{reservation}', [\App\Http\Controllers\Admin\ReservationController::class,'show'])->name('reservations.show');
+    Route::get('/reservations/{reservation}/proof', [\App\Http\Controllers\Admin\ReservationController::class,'proof'])->name('reservations.proof');
+    Route::post('/reservations/{reservation}/review', [\App\Http\Controllers\Admin\ReservationController::class,'review'])->name('reservations.review');
+    Route::get('/reservations/{reservation}/account', [\App\Http\Controllers\Admin\ReservationController::class,'account'])->name('reservations.account');
+    Route::post('/reservations/{reservation}/account', [\App\Http\Controllers\Admin\ReservationController::class,'provision'])->middleware('throttle:6,1')->name('reservations.provision');
+    Route::get('/reservations/{reservation}/account-created', [\App\Http\Controllers\Admin\ReservationController::class,'created'])->name('reservations.created');
+    Route::get('/conversations/{conversation}', [\App\Http\Controllers\Admin\ConversationController::class,'show'])->name('conversations.show');
+    Route::get('/conversations/{conversation}/feed', [\App\Http\Controllers\Admin\ConversationController::class,'feed'])->middleware('throttle:60,1')->name('conversations.feed');
+    Route::post('/conversations/{conversation}', [\App\Http\Controllers\Admin\ConversationController::class,'reply'])->middleware('throttle:20,1')->name('conversations.reply');
+    Route::get('/tenants/assign', [TenantController::class, 'assignment'])->name('tenants.assign');
+    Route::post('/tenants/assign', [TenantController::class, 'assign'])->name('tenants.assign.store');
+    Route::get('/rooms/{room}/tenants', [TenantController::class, 'room'])->name('tenants.room');
+    Route::post('/tenancies/{tenancy}/end', [TenantController::class, 'end'])->name('tenancies.end');
+    Route::post('/tenants/{tenant}/invite', [PasswordResetController::class, 'invite'])->middleware('throttle:6,1')->name('tenants.invite');
+    Route::get('/tenants/create', fn () => redirect()->route('admin.reservations.index'))->name('tenants.create');
+    Route::resource('tenants', TenantController::class)->except(['destroy','create','store']);
+
+    Route::get('/applications', [ApplicationController::class, 'index'])->name('applications.index');
+    Route::get('/applications/{application}', [ApplicationController::class, 'show'])->name('applications.show');
+    Route::get('/applications/{application}/identity', [ApplicationController::class, 'identity'])->name('applications.identity');
+    Route::post('/applications/{application}/verify', [ApplicationController::class, 'verify'])->name('applications.verify');
+    Route::post('/applications/{application}/review', [ApplicationController::class, 'review'])->name('applications.review');
+
+    Route::get('/payments', [BillingController::class, 'index'])->name('payments.index');
+    Route::get('/payments/online', [BillingController::class, 'transactions'])->name('payments.online');
+    Route::get('/payments/history', [BillingController::class, 'history'])->name('payments.history');
+    Route::get('/payments/record', [BillingController::class, 'record'])->name('payments.record');
+    Route::post('/payments/record', [BillingController::class, 'store'])->name('payments.record.store');
+    Route::get('/payments/{payment}', [BillingController::class, 'show'])->whereNumber('payment')->name('payments.show');
+    Route::get('/payments/{payment}/proof', [BillingController::class, 'proof'])->whereNumber('payment')->name('payments.proof');
+    Route::post('/payments/{payment}/review', [BillingController::class, 'review'])->whereNumber('payment')->name('payments.review');
+    Route::get('/bills/new', [BillingController::class, 'createBill'])->name('bills.create');
+    Route::get('/bills/{bill}', [BillingController::class, 'billShow'])->whereNumber('bill')->name('bills.show');
+    Route::post('/bills', [BillingController::class, 'storeBill'])->name('bills.store');
+
+    Route::get('/maintenance', [OperationsController::class, 'maintenance'])->name('maintenance.index');
+    Route::get('/maintenance/{maintenance}', [OperationsController::class, 'maintenanceShow'])->name('maintenance.show');
+    Route::patch('/maintenance/{maintenance}', [OperationsController::class, 'maintenanceUpdate'])->name('maintenance.update');
+    Route::get('/maintenance/{maintenance}/photo', [OperationsController::class, 'maintenancePhoto'])->name('maintenance.photo');
+    Route::get('/announcements', [OperationsController::class, 'announcements'])->name('announcements.index');
+    Route::get('/announcements/new', [OperationsController::class, 'announcementCreate'])->name('announcements.create');
+    Route::post('/announcements', [OperationsController::class, 'announcementStore'])->name('announcements.store');
+    Route::get('/announcements/{announcement}', [OperationsController::class, 'announcementShow'])->whereNumber('announcement')->name('announcements.show');
+    Route::get('/expenses', [OperationsController::class, 'expenses'])->name('expenses.index');
+    Route::get('/expenses/new', [OperationsController::class, 'expenseCreate'])->name('expenses.create');
+    Route::post('/expenses', [OperationsController::class, 'expenseStore'])->name('expenses.store');
+    Route::get('/reports', [DashboardController::class, 'reports'])->name('reports.index');
+    Route::get('/reports/{kind}', [DashboardController::class, 'reports'])->whereIn('kind', ['rental', 'expenses', 'occupancy', 'overdue'])->name('reports.show');
+    Route::get('/inquiries', [InquiryController::class, 'index'])->name('inquiries.index');
+    Route::get('/inquiries/{inquiry}', [InquiryController::class, 'show'])->name('inquiries.show');
+    Route::post('/inquiries/{inquiry}/reply', [InquiryController::class, 'reply'])->middleware('throttle:10,1')->name('inquiries.reply');
+    Route::get('/notifications', [DashboardController::class, 'notifications'])->name('notifications');
+    Route::patch('/notifications/{notification}/read', [DashboardController::class, 'readNotification'])->name('notifications.read');
+    Route::get('/account', [DashboardController::class, 'account'])->name('account');
+    Route::patch('/account', [DashboardController::class, 'updateAccount'])->name('account.update');
+    Route::put('/account/password', [DashboardController::class, 'updatePassword'])->middleware('throttle:6,1')->name('password.update');
+});

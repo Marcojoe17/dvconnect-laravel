@@ -1,0 +1,1 @@
+<img src="{{ asset($room->photo ?: 'images/room-placeholder.svg') }}" alt="{{ $room->photo ? $room->name : $room->name.' — no photo uploaded yet' }}" loading="{{ ($lazy ?? false) ? 'lazy' : 'eager' }}" decoding="async">

@@ -1,0 +1,99 @@
+.tenant-shell { display: block; background: #faf7f0; }
+.tenant-sidebar { position: fixed; inset: 0 auto 0 0; width: 232px; background: #22364f; color: white; display: flex; flex-direction: column; padding: 24px 15px; overflow-y: auto; }
+.tenant-sidebar .brand { margin: 0 8px 26px; font-size: 1.3rem; }
+.tenant-sidebar nav { display: flex; flex-direction: column; gap: 6px; }
+.tenant-sidebar nav a { text-decoration: none; padding: 10px 14px; border-radius: 8px; font-size: .86rem; }
+.tenant-sidebar nav a:hover { background: #344a64; }
+.tenant-sidebar nav a[aria-current=page] { background: #d9bc8c; color: #22364f; font-weight: 600; }
+.tenant-logout { margin-top: auto; padding-top: 30px; }
+.tenant-logout button { background: transparent; color: white; border: 0; font: inherit; font-size: .85rem; cursor: pointer; padding: 10px 14px; }
+.tenant-main { margin-left: 232px; padding: 36px 44px; min-height: 100vh; min-width: 0; }
+.tenant-main h1 { font-size: 1.85rem; margin-bottom: 24px; }
+.tenant-main h1:has(+ .muted) { margin-bottom: 2px; }
+.tenant-main h2 { font-size: 1.05rem; margin-bottom: 12px; }
+.tenant-main h3 { font-size: .95rem; }
+.tenant-main .card { border-radius: 13px; }
+.tenant-stats { display: grid; grid-template-columns: 2fr 1fr; gap: 24px; margin: 24px 0; }
+.stat { display: flex; flex-direction: column; gap: 8px; padding: 16px; text-decoration: none; }
+.stat strong { font-size: 1.85rem; }
+.stat .muted { font-size: .85rem; }
+.table-scroll { overflow-x: auto; margin-bottom: 24px; border: 1px solid var(--line); background: white; }
+.tenant-table { width: 100%; border-collapse: collapse; text-align: left; font-size: .85rem; }
+.tenant-table th { background: #f1e9d7; font-weight: 600; white-space: nowrap; }
+.tenant-table th, .tenant-table td { padding: 14px 16px; border-bottom: 1px solid var(--line); }
+.tenant-table tr:last-child td { border-bottom: 0; }
+.cell-note { display: block; font-size: .78rem; margin-top: 4px; color: var(--muted); }
+.badge-pending { background: #f1e9d7; color: #755115; }
+.tenant-room { display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: 32px; }
+.tenant-room .photo { aspect-ratio: 1.4; }
+.tenant-room h2 { font-size: 1.6rem; }
+.tenant-room p { margin-bottom: 8px; }
+.tenant-back { display: inline-block; margin-bottom: 12px; text-decoration: none; font-size: .85rem; }
+.portal-form { max-width: 640px; padding: 28px; }
+.portal-form .card-actions { flex-wrap: wrap; }
+.heading-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.heading-row h2 { margin: 0; }
+.bill-summary { display: grid; grid-template-columns: 1fr 1.6fr; margin: 0; font-size: .85rem; }
+.bill-summary dt, .bill-summary dd { padding: 10px 0; border-bottom: 1px solid var(--line); margin: 0; }
+.bill-summary dd { text-align: right; }
+.method-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding: 0; border: 0; margin: 0 0 16px; }
+.method-grid legend { margin-bottom: 12px; font-size: .85rem; }
+.method-card { display: flex; flex-direction: column; align-items: flex-start; padding: 12px; gap: 8px; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
+.method-card:has(input:checked) { border-color: #ab874c; background: #faf7f0; }
+.method-card input { accent-color: var(--navy); }
+.method-card span { font-size: .78rem; font-weight: 400; }
+.tenant-main input[type=number], .tenant-main input[type=file] { width: 100%; border: 1px solid var(--line); border-radius: 8px; padding: .7rem .85rem; font: inherit; font-size: .85rem; background: white; }
+.tenant-main input[readonly] { background: #faf9f5; }
+.tenant-main textarea { min-height: 96px; }
+.small { font-size: .78rem; }
+.tenant-success { margin-top: min(15vh, 150px); max-width: 540px; }
+.tenant-success h1 { font-size: 1.4rem; margin-bottom: 12px; }
+.tenant-success .card-actions { flex-wrap: wrap; }
+.announcement-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+.announcement-grid > .card { padding: 24px; min-width: 0; }
+.announcement { margin: 20px 0; }
+.announcement p { font-size: .85rem; margin: 8px 0; }
+.preserve-lines { white-space: pre-wrap; overflow-wrap: anywhere; }
+.notification-list { display: grid; gap: 24px; }
+.notification { display: flex; align-items: center; gap: 16px; padding: 18px 16px; }
+.notification-dot { border-radius: 50%; background: #d9bc8c; width: 36px; height: 36px; flex: 0 0 auto; }
+.notification h2 { margin-bottom: 4px; }
+.notification p { font-size: .85rem; color: var(--muted); margin: 0; }
+.notification > div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.notification.is-read .notification-dot { background: #ece5d3; }
+.notification .btn { font-size: .75rem; padding: .5rem .7rem; }
+.profile-header { display: flex; align-items: center; gap: 32px; margin: 12px 0 24px; }
+.profile-header h2 { font-size: 1.5rem; margin-bottom: 4px; }
+.profile-header p { margin: 0; font-size: .85rem; }
+.avatar { width: 96px; height: 96px; border-radius: 50%; background: #d9bc8c; display: grid; place-items: center; font-size: 2rem; }
+.profile-form { max-width: 700px; }
+.profile-form .card-actions { margin-top: 32px; }
+.profile-form .card-actions .btn { flex: 0 1 auto; }
+.password-panel { max-width: 700px; margin-top: 30px; padding: 20px; }
+.password-panel summary { cursor: pointer; font-weight: 600; }
+.password-panel[open] summary { margin-bottom: 20px; }
+.password-panel:target { outline: 2px solid var(--tan); }
+.portal-pagination { display: flex; align-items: center; gap: 24px; font-size: .85rem; margin: 20px 0; }
+.skip-link { position: fixed; top: -100px; left: 16px; background: white; color: var(--navy); padding: 12px; z-index: 10; }
+.skip-link:focus { top: 8px; }
+@media (max-width: 1100px) {
+    .tenant-main { padding: 28px; }
+    .tenant-room, .announcement-grid { grid-template-columns: 1fr; }
+    .method-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 700px) {
+    .tenant-sidebar { position: static; width: auto; padding: 16px; }
+    .tenant-sidebar .brand { margin: 0 0 16px; }
+    .tenant-sidebar nav { flex-direction: row; flex-wrap: wrap; gap: 4px; }
+    .tenant-sidebar nav a { padding: 8px 10px; }
+    .tenant-logout { padding-top: 12px; margin: 0; }
+    .tenant-main { margin: 0; padding: 24px 16px; }
+    .tenant-main h1 { font-size: 1.6rem; }
+    .tenant-stats, .tenant-main .form-grid { grid-template-columns: 1fr; }
+    .portal-form { padding: 20px; }
+    .notification { flex-wrap: wrap; }
+    .notification form { margin-left: 52px; }
+    .tenant-success { margin-top: 24px; }
+    .profile-header { gap: 16px; }
+    .bill-summary { grid-template-columns: 1fr 1fr; }
+}

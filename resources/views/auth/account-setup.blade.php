@@ -1,0 +1,4 @@
+@extends('layouts.auth')
+@section('title','Set Up Your Account')
+@section('content')<div class="container auth"><section class="card"><h1>Set Up Your Account</h1><p>Welcome, {{ $invitation->user->name }}. Choose your password for {{ $invitation->reservation->room->name }}.</p>@if($errors->any())<div class="alert alert-error">{{ $errors->first() }}</div>@endif
+<form method="POST" action="{{ route('account.setup.store',$token) }}">@csrf<div class="field"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="new-password" minlength="8" required></div><div class="field"><label for="password_confirmation">Confirm Password</label><input id="password_confirmation" name="password_confirmation" type="password" autocomplete="new-password" minlength="8" required></div><button class="btn btn-primary btn-block" type="submit">Set Password</button></form></section></div>@endsection

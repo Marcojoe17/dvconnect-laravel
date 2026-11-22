@@ -1,0 +1,90 @@
+<?php
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\RentalApplication;
+use App\Models\Room;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
+
+class RoomController extends Controller
+{
+    public function index()
+    {
+        return view('admin.rooms.index', ['rooms' => Room::withCount(['tenancies as active_tenants_count' => fn ($q) => $q->active()])->orderBy('name')->paginate(20)]);
+    }
+    public function create() { return view('admin.rooms.form', ['room' => new Room]); }
+    public function show(Room $room)
+    {
+        return view('admin.rooms.show', ['room' => $room, 'tenancies' => $room->tenancies()->with('user')->active()->get()]);
+    }
+    public function edit(Room $room) { return view('admin.rooms.form', compact('room')); }
+
+    private function data(Request $request): array
+    {
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:120'],
+            'type' => ['required', Rule::in(array_keys(Room::TYPES))],
+            'price' => ['required', 'integer', 'min:0', 'max:99999999'],
+            'capacity' => ['required', 'integer', 'min:1', 'max:20'],
+            'bedroom_count' => ['nullable','integer','min:1','max:50'],
+            'photos_upload' => ['nullable','array','max:10'],
+            'photos_upload.*' => ['image','mimes:jpg,jpeg,png','max:4096'],
+            'size_sqm' => ['nullable', 'integer', 'min:1', 'max:65535'],
+            'status' => ['required', Rule::in(['available', 'occupied'])],
+            'amenities' => ['nullable', 'string', 'max:2000'],
+            'description' => ['nullable', 'string', 'max:4000'],
+            'photo_upload' => ['nullable', 'image', 'mimes:jpg,jpeg,png', 'max:4096'],
+        ]);
+        $data['amenities'] = array_values(array_filter(array_map('trim', explode(',', $data['amenities'] ?? ''))));
+        unset($data['photo_upload'], $data['photos_upload']);
+        if (empty($data['bedroom_count'])) $data['bedroom_count']=1;
+        return $data;
+    }
+    public function store(Request $request)
+    {
+        $data = $this->data($request);
+        $paths=[];
+        try {
+            foreach($request->file('photos_upload',[]) as $upload) $paths[]=$upload->store('room-photos','public');
+            if($request->hasFile('photo_upload')) array_unshift($paths,$request->file('photo_upload')->store('room-photos','public'));
+            $data['photos']=array_map(fn($p)=>'storage/'.$p,$paths);
+            if($paths) $data['photo']='storage/'.$paths[0];
+            $room=Room::create($data);
+        } catch(\Throwable $e) { foreach($paths as $path) Storage::disk('public')->delete($path); throw $e; }
+        return redirect()->route('admin.rooms.show',$room)->with('status','Unit uploaded.');
+    }
+    public function update(Request $request, Room $room) {
+        $data=$this->data($request);$paths=[];
+        try {
+            $oldPhotos=DB::transaction(function()use($request,$room,$data,&$paths) {
+                $record=Room::whereKey($room->id)->lockForUpdate()->firstOrFail();
+                $assigned=$record->tenancies()->whereNull('closed_at')->where(fn($q)=>$q->whereNull('end_date')->orWhereDate('end_date','>=',today()))->count();
+                $holds=\App\Models\Reservation::where('room_id',$record->id)->where('status','completed')->whereNull('tenancy_id')->sum('occupant_count');
+                if($assigned+$holds>(int)$data['capacity'] || ($assigned>0 && $data['status']==='available')) throw ValidationException::withMessages(['capacity'=>'Existing assignments and confirmed reservations must fit the capacity.']);
+                $old=array_unique(array_filter(array_merge($record->photos??[],[$record->photo])));
+                foreach($request->file('photos_upload',[]) as $upload) $paths[]=$upload->store('room-photos','public');
+                if($request->hasFile('photo_upload')) array_unshift($paths,$request->file('photo_upload')->store('room-photos','public'));
+                if($paths) { $data['photos']=array_map(fn($p)=>'storage/'.$p,$paths);$data['photo']='storage/'.$paths[0]; }
+                $record->update($data);return $old;
+            },3);
+        } catch(\Throwable $e) { foreach($paths as $path) Storage::disk('public')->delete($path); throw $e; }
+        if($paths) foreach($oldPhotos as $photo) if(str_starts_with($photo,'storage/room-photos/')) Storage::disk('public')->delete(substr($photo,8));
+        return redirect()->route('admin.rooms.show',$room)->with('status','Unit updated.');
+    }
+    public function destroy(Room $room)
+    {
+        DB::transaction(function () use ($room) {
+            $record = Room::whereKey($room->id)->lockForUpdate()->firstOrFail();
+            if ($record->tenancies()->exists() || RentalApplication::where('room_id', $record->id)->exists() || \App\Models\Reservation::where('room_id',$record->id)->exists()) {
+                throw ValidationException::withMessages(['room' => 'Rooms with occupancy or application history cannot be deleted.']);
+            }
+            $record->delete();
+        }, 3);
+        foreach(array_unique(array_filter(array_merge($room->photos??[],[$room->photo]))) as $photo) if(str_starts_with($photo,'storage/room-photos/')) Storage::disk('public')->delete(substr($photo,8));
+        return redirect()->route('admin.rooms.index')->with('status', 'Unused room deleted.');
+    }
+}

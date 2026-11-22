@@ -1,0 +1,18 @@
+.auth-page .auth-home.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 48px; max-width: 100%; padding: 12px 18px; margin-bottom: 28px;
+  border: 1px solid #d5bd92; border-radius: 12px; background: #f8efdf;
+  color: #233b52; font: inherit; font-size: .9rem; font-weight: 700;
+  line-height: 1.4; text-decoration: none; box-shadow: 0 3px 8px rgb(35 59 82 / 7%);
+  transition: transform .18s ease, background .18s ease, box-shadow .18s ease;
+}
+.auth-page .auth-home.btn:visited { color: #233b52; }
+.auth-page .auth-home.btn svg { width: 19px; height: 19px; flex-shrink: 0; transition: transform .18s ease; }
+.auth-page .auth-home.btn:hover { color: #233b52; background: #ecd9b8; text-decoration: none; box-shadow: 0 6px 15px rgb(35 59 82 / 12%); }
+.auth-page .auth-home.btn:focus-visible { outline: 3px solid #233b52; outline-offset: 4px; }
+@media (hover: hover) { .auth-page .auth-home.btn:hover { transform: translateY(-2px); } .auth-page .auth-home.btn:hover svg { transform: translateX(-3px); } }
+.auth-page .auth-home.btn:active { transform: translateY(0); box-shadow: none; }
+@media (prefers-reduced-motion: reduce) {
+  .auth-page .auth-home.btn, .auth-page .auth-home.btn svg { transition: none; }
+  .auth-page .auth-home.btn:hover, .auth-page .auth-home.btn:hover svg, .auth-page .auth-home.btn:active { transform: none; }
+}

@@ -1,0 +1,3 @@
+@extends('layouts.app')
+@section('title','Conversation with Owner')
+@section('content')<div class="container workflow-page">@include('components.back-button',['href'=>route('messages.create'),'label'=>'Back to Messages'])<h1>Message Owner</h1>@include('components.conversation',['owner'=>false,'feedUrl'=>route('messages.feed',$conversation->public_id),'replyUrl'=>route('messages.reply',$conversation->public_id)])<p class="muted">This conversation is private to this browser session. Keep this browser session to return to it. Messages are exchanged here; they are not sent through Facebook Messenger.</p></div>@endsection

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360" role="img" aria-labelledby="title desc">
+  <title id="title">Room photo placeholder</title>
+  <desc id="desc">A simple illustration of a bed and window. No room photo has been uploaded yet.</desc>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#faf7f0"/><stop offset="1" stop-color="#e8d7b6"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#background)" d="M0 0h640v360H0z"/>
+  <path d="M132 236h376" stroke="#cfba94" stroke-width="2" stroke-linecap="round"/>
+  <ellipse cx="318" cy="238" rx="133" ry="13" fill="#d9c6a1" opacity=".38"/>
+  <rect x="430" y="64" width="70" height="84" rx="8" fill="#faf7f0" stroke="#b7a482" stroke-width="3"/>
+  <path d="M465 66v80m-33-40h66" stroke="#b7a482" stroke-width="3"/>
+  <rect x="184" y="126" width="268" height="94" rx="15" fill="#d9bc8c" stroke="#8f7b5b" stroke-width="3"/>
+  <rect x="203" y="139" width="94" height="39" rx="12" fill="#faf7f0" stroke="#c4ac83" stroke-width="2"/>
+  <rect x="306" y="139" width="94" height="39" rx="12" fill="#faf7f0" stroke="#c4ac83" stroke-width="2"/>
+  <path d="M185 181h266v38H185z" fill="#ece0c6"/>
+  <rect x="174" y="196" width="288" height="29" rx="9" fill="#22364f"/>
+  <path d="M188 224v16m260-16v16" stroke="#22364f" stroke-width="7" stroke-linecap="round"/>
+  <path d="M151 167v69m0-69h-15m15 0h15" stroke="#8f7b5b" stroke-width="3" stroke-linecap="round"/>
+  <path d="M131 169l8-25h24l8 25z" fill="#faf7f0" stroke="#b7a482" stroke-width="2" stroke-linejoin="round"/>
+  <text x="320" y="287" text-anchor="middle" fill="#22364f" font-family="Arial, sans-serif" font-size="22" font-weight="600">No room photo yet</text>
+  <text x="320" y="313" text-anchor="middle" fill="#746c5d" font-family="Arial, sans-serif" font-size="14">Photo coming soon</text>
+</svg>
