@@ -11,7 +11,18 @@
     <div class="field"><label for="name">Unit / Room Number</label><input id="name" name="name" type="text" maxlength="120" value="{{ old('name', $room->name) }}" required></div>
     <div class="field"><label for="type">Unit Type</label><select id="type" name="type" required>@foreach(\App\Models\Room::TYPES as $key => $label)<option value="{{ $key }}" @selected(old('type', $room->type) === $key)>{{ $label }}</option>@endforeach</select></div>
     <div class="field"><label for="price">Total Monthly Rent (₱)</label><input id="price" name="price" type="number" min="0" step="1" max="99999999" value="{{ old('price', $room->price) }}" required></div>
-    <div class="field"><label for="capacity">Number of Pax</label><input id="capacity" name="capacity" type="number" min="1" max="20" value="{{ old('capacity', $room->capacity ?? 1) }}" required></div>
+    <div class="field">
+        <label for="capacity">Number of Pax (Maximum Tenants)</label>
+        <select id="capacity" name="capacity" aria-describedby="capacity-help" required>
+            @foreach(range(1, 12) as $count)
+                <option value="{{ $count }}" @selected((int) old('capacity', $room->capacity ?? 1) === $count)>{{ $count }} {{ $count === 1 ? 'Tenant' : 'Tenants' }}</option>
+            @endforeach
+            @if($room->exists && (int) $room->capacity > 12)
+                <option value="{{ $room->capacity }}" @selected((int) old('capacity', $room->capacity) === (int) $room->capacity)>{{ $room->capacity }} Tenants (existing capacity)</option>
+            @endif
+        </select>
+        <span id="capacity-help" class="muted">Choose 1–12 tenants. This sets the maximum group size for this unit; existing occupants and confirmed reservations reduce the available places.</span>
+    </div>
     <div class="field"><label for="size_sqm">Unit Size (sqm)</label><input id="size_sqm" name="size_sqm" type="number" min="1" max="65535" value="{{ old('size_sqm', $room->size_sqm) }}"></div>
     <div class="field"><label for="bedroom_count">Number of Rooms</label><input id="bedroom_count" name="bedroom_count" type="number" min="1" max="50" value="{{ old('bedroom_count', $room->bedroom_count ?? 1) }}" required></div>
     <div class="field"><label for="status">Status</label><select id="status" name="status"><option value="available" @selected(old('status', $room->status) === 'available')>Available</option><option value="occupied" @selected(old('status', $room->status) === 'occupied')>Occupied / Reserved</option></select></div>

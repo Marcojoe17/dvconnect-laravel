@@ -23,13 +23,16 @@ class RoomController extends Controller
     }
     public function edit(Room $room) { return view('admin.rooms.form', compact('room')); }
 
-    private function data(Request $request): array
+    private function data(Request $request, ?Room $room = null): array
     {
+        $capacities = range(1, 12);
+        // Keep a larger legacy unit editable without silently reducing its capacity.
+        if ($room?->exists && (int) $room->capacity > 12) $capacities[] = (int) $room->capacity;
         $data = $request->validate([
             'name' => ['required', 'string', 'max:120'],
             'type' => ['required', Rule::in(array_keys(Room::TYPES))],
             'price' => ['required', 'integer', 'min:0', 'max:99999999'],
-            'capacity' => ['required', 'integer', 'min:1', 'max:20'],
+            'capacity' => ['required', 'integer', Rule::in($capacities)],
             'bedroom_count' => ['nullable','integer','min:1','max:50'],
             'photos_upload' => ['nullable','array','max:10'],
             'photos_upload.*' => ['image','mimes:jpg,jpeg,png','max:4096'],
@@ -58,7 +61,7 @@ class RoomController extends Controller
         return redirect()->route('admin.rooms.show',$room)->with('status','Unit uploaded.');
     }
     public function update(Request $request, Room $room) {
-        $data=$this->data($request);$paths=[];
+        $data=$this->data($request,$room);$paths=[];
         try {
             $oldPhotos=DB::transaction(function()use($request,$room,$data,&$paths) {
                 $record=Room::whereKey($room->id)->lockForUpdate()->firstOrFail();
