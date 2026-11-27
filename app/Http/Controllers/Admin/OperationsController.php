@@ -31,9 +31,11 @@ class OperationsController extends Controller
     }
     public function maintenanceUpdate(Request $request, MaintenanceRequest $maintenance)
     {
-        $data = $request->validate(['status' => ['required', Rule::in(['pending', 'scheduled', 'in_progress', 'resolved'])]]);
+        $data = $request->validate(['status' => ['required', Rule::in(['pending', 'in_progress', 'resolved'])]]);
         DB::transaction(function () use ($maintenance, $data) {
             $record = MaintenanceRequest::whereKey($maintenance->id)->lockForUpdate()->firstOrFail();
+            $allowed=match($record->status){'pending','scheduled'=>['in_progress','resolved'],'in_progress'=>['resolved'],'resolved'=>['pending'],default=>[]};
+            if(!in_array($data['status'],$allowed,true)) throw \Illuminate\Validation\ValidationException::withMessages(['status'=>'This action is not available for the current request status.']);
             if ($record->status !== $data['status']) {
                 $record->update(['status' => $data['status'], 'resolved_on' => $data['status'] === 'resolved' ? today() : null]);
                 TenantNotification::create(['user_id' => $record->tenancy->user_id, 'title' => 'Maintenance Status Updated', 'body' => $record->subject.': '.str_replace('_', ' ', $data['status']).'. Contact the owner for scheduling details.']);
@@ -57,7 +59,7 @@ class OperationsController extends Controller
     {
         $data = $request->validate(['title' => ['required', 'string', 'max:190'], 'body' => ['required', 'string', 'max:5000'],
             'room_id' => ['nullable', 'integer', 'exists:rooms,id'], 'bill_types' => ['nullable', 'array'],
-            'bill_types.*' => [Rule::in(['rent', 'water', 'electricity'])],
+            'bill_types.*' => [Rule::in(['rent', 'utilities', 'water', 'electricity'])],
         ]);
         $record = DB::transaction(function () use ($data) {
             $record = Announcement::create($data + ['published_at' => now()]);
@@ -82,10 +84,14 @@ class OperationsController extends Controller
     {
         $data = $request->validate(['type' => ['required', Rule::in(array_keys(Expense::TYPES))], 'billing_month' => ['required', 'date_format:Y-m'],
             'incurred_on' => ['required', 'date', 'before_or_equal:today'], 'description' => ['required', 'string', 'max:190'],
-            'amount' => ['required', 'numeric', 'decimal:0,2', 'min:0.01', 'max:99999999.99'], 'note' => ['nullable', 'string', 'max:2000'],
+            'amount' => ['required_unless:type,utilities', 'nullable', 'numeric', 'decimal:0,2', 'min:0.01', 'max:99999999.99'], 'water_amount'=>['required_if:type,utilities','nullable','numeric','decimal:0,2','min:0','max:99999999.99'], 'electricity_amount'=>['required_if:type,utilities','nullable','numeric','decimal:0,2','min:0','max:99999999.99'], 'note' => ['nullable', 'string', 'max:2000'],
         ]);
-        Expense::create(['type' => $data['type'], 'billing_month' => $data['billing_month'].'-01', 'incurred_on' => $data['incurred_on'],
-            'description' => $data['description'], 'amount_cents' => Money::cents((string) $data['amount']), 'note' => $data['note'] ?? null]);
+        $water=$data['type']==='utilities'?Money::cents((string)$data['water_amount']):null;
+        $electricity=$data['type']==='utilities'?Money::cents((string)$data['electricity_amount']):null;
+        $amount=$data['type']==='utilities'?$water+$electricity:Money::cents((string)$data['amount']);
+        if($amount<=0)throw \Illuminate\Validation\ValidationException::withMessages(['amount'=>'The total must be greater than zero.']);
+        Expense::create(['water_cents'=>$water,'electricity_cents'=>$electricity,'type' => $data['type'], 'billing_month' => $data['billing_month'].'-01', 'incurred_on' => $data['incurred_on'],
+            'description' => $data['description'], 'amount_cents' => $amount, 'note' => $data['note'] ?? null]);
         return redirect()->route('admin.expenses.index')->with('status', 'Expense recorded.');
     }
 }

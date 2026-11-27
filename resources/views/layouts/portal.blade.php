@@ -22,6 +22,7 @@
         ['tenant.maintenance.index', 'Maintenance Requests', 'tenant.maintenance.*', 'tool'],
         ['tenant.announcements', 'Announcements', 'tenant.announcements', 'announcement'],
         ['tenant.notifications', 'Notifications', 'tenant.notifications', 'bell'],
+        ['messages.create', 'Message Owner', 'messages.*', 'message'],
         ['tenant.profile', 'My Profile', 'tenant.profile', 'user'],
     ];
 @endphp
@@ -47,6 +48,8 @@
 <script src="{{ asset('js/workflow.js') }}?v={{ filemtime(public_path('js/workflow.js')) }}" defer></script>
 <link rel="stylesheet" href="{{ asset('css/group-application.css') }}?v={{ filemtime(public_path('css/group-application.css')) }}">
 <script src="{{ asset('js/group-application.js') }}?v={{ filemtime(public_path('js/group-application.js')) }}" defer></script>
+<link rel="stylesheet" href="{{ asset('css/review-update.css') }}?v={{ filemtime(public_path('css/review-update.css')) }}">
+<script src="{{ asset('js/review-update.js') }}?v={{ filemtime(public_path('js/review-update.js')) }}" defer></script>
 </head>
 <body class="tenant-shell{{ $isAdminPortal ? ' admin-shell' : '' }}">
     <a class="skip-link" href="#portal-content">Skip to content</a>
@@ -54,7 +57,7 @@
     <button type="button" class="sidebar-backdrop" data-nav-backdrop aria-label="Close navigation" hidden></button>
     <aside id="portal-sidebar" class="tenant-sidebar" aria-label="{{ $portalName }} navigation" data-sidebar>
         <div class="sidebar-brand-row"><a class="brand" href="{{ route('home') }}"><span class="brand-mark">@include('components.icon', ['name' => 'home'])</span><span>{{ $siteName }}<span class="brand-caption">{{ $portalName }}</span></span></a><button class="icon-button sidebar-close" type="button" data-nav-close aria-label="Close navigation">@include('components.icon', ['name' => 'close'])</button></div>
-        @if($isAdminPortal)<a class="btn btn-tan upload-unit-button" href="{{ route('admin.rooms.create') }}">@include('components.icon', ['name' => 'plus']) Upload Unit</a>@endif
+        @if($isAdminPortal)<a class="btn btn-tan upload-unit-button" href="{{ route('admin.rooms.create') }}">@include('components.icon', ['name' => 'plus']) Add Unit</a>@endif
         <p class="sidebar-section-label">YOUR WORKSPACE</p>
         <nav aria-label="{{ $isAdminPortal ? 'Admin portal' : 'Tenant portal' }}">
             @foreach($navItems as [$route, $label, $patterns, $icon])

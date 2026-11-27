@@ -18,10 +18,10 @@ class Occupancy
             if ($user->is_admin) { throw ValidationException::withMessages(['user_id' => 'Choose a tenant account, not an administrator.']); }
             $open = Tenancy::whereNull('closed_at')->where(fn ($q) => $q->whereNull('end_date')->orWhereDate('end_date', '>=', $moveIn));
             if ((clone $open)->where('user_id', $userId)->exists()) {
-                throw ValidationException::withMessages(['user_id' => 'This person already has an overlapping room assignment. End it before assigning another room.']);
+                throw ValidationException::withMessages(['user_id' => 'This person already has an overlapping unit assignment. End it before assigning another unit.']);
             }
             if (UnitCapacity::remaining($room, $reservationId) < 1) {
-                throw ValidationException::withMessages(['room_id' => 'This room has no remaining capacity for this assignment.']);
+                throw ValidationException::withMessages(['room_id' => 'This unit has no remaining capacity for this assignment.']);
             }
             if ($applicationId && Tenancy::where('rental_application_id', $applicationId)->exists()) {
                 throw ValidationException::withMessages(['application_id' => 'Occupancy has already been recorded for this application.']);
@@ -29,7 +29,7 @@ class Occupancy
             $tenancy = Tenancy::create(['user_id' => $userId, 'room_id' => $roomId, 'move_in_date' => $moveIn,
                 'monthly_rent_cents' => $rentCents, 'rental_application_id' => $applicationId]);
             $room->update(['status' => 'occupied']);
-            TenantNotification::create(['user_id' => $userId, 'title' => 'Room Assigned', 'body' => $room->name.': your room assignment has been recorded.']);
+            TenantNotification::create(['user_id' => $userId, 'title' => 'Unit Assigned', 'body' => $room->name.': your unit assignment has been recorded.']);
             return $tenancy;
         }, 3);
     }
@@ -44,7 +44,7 @@ class Occupancy
             $tenancy->update(['end_date' => $scheduled ? null : today(), 'closed_at' => now()]);
             $hasOccupants = $room->tenancies()->whereNull('closed_at')->where(fn ($q) => $q->whereNull('end_date')->orWhereDate('end_date', '>=', today()))->exists();
             $room->update(['status' => $hasOccupants ? 'occupied' : 'available']);
-            TenantNotification::create(['user_id' => $tenancy->user_id, 'title' => $scheduled ? 'Room Assignment Cancelled' : 'Occupancy Ended', 'body' => $room->name.': your assignment has closed. Previous bills and payment history remain available.']);
+            TenantNotification::create(['user_id' => $tenancy->user_id, 'title' => $scheduled ? 'Unit Assignment Cancelled' : 'Occupancy Ended', 'body' => $room->name.': your assignment has closed. Previous bills and payment history remain available.']);
         }, 3);
     }
 }

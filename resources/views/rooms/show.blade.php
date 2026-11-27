@@ -12,7 +12,7 @@
         </div>
 
         <div>
-            <h1>{{ $room->name }}</h1>
+            <h1>{{ $room->name }}</h1>@include('components.unit-summary',['room'=>$room])
             <div class="price">₱{{ number_format($room->price) }} / month</div>
             <p class="muted" style="color:inherit">
                 {{ $room->type_label }} · {{ $room->capacity }} pax
@@ -22,7 +22,7 @@
             </p>
             <span class="badge {{ $room->is_available ? 'badge-ok' : 'badge-bad' }}">{{ ucfirst($room->availability_status) }}</span>
 
-            <p>{{ $room->bedroom_count }} {{ $room->bedroom_count == 1 ? 'room' : 'rooms' }} · Up to {{ $room->capacity }} pax</p>
+            <p>{{ $room->bedroom_count }} {{ $room->bedroom_count == 1 ? 'bedroom' : 'bedrooms' }} · Up to {{ $room->capacity }} pax</p>
             @if($room->photos)<div class="unit-gallery">@foreach($room->photos as $photo)<a href="{{ asset($photo) }}" target="_blank" rel="noopener"><img src="{{ asset($photo) }}" alt="{{ $room->name }} photo {{ $loop->iteration }}" loading="lazy"></a>@endforeach</div>@endif
             @if($room->amenities)
                 <h2>Amenities</h2>

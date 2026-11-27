@@ -19,10 +19,10 @@ class TenantPaymentController extends Controller
 
     public function index(Request $request)
     {
-        $filters = $request->validate(['type' => ['nullable', Rule::in(['rent', 'water', 'electricity', 'other'])]]);
+        $filters = $request->validate(['type' => ['nullable', Rule::in(['rent', 'utilities', 'deposit', 'water', 'electricity', 'other'])]]);
         return view('tenant.payments.index', ['bills' => Bill::with(['payments', 'tenancy.room'])
             ->whereHas('tenancy', fn ($q) => $q->where('user_id', $request->user()->id))
-            ->when($filters['type'] ?? null, fn ($q, $type) => $q->where('type', $type))->orderByDesc('period')->paginate(15)->withQueryString()]);
+            ->when($filters['type'] ?? null, fn ($q, $type) => $type==='utilities'?$q->whereIn('type',['utilities','water','electricity']):$q->where('type', $type))->orderByDesc('period')->paginate(15)->withQueryString()]);
     }
 
     public function show(Request $request, int $bill)

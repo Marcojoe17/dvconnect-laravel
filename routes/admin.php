@@ -60,6 +60,10 @@ Route::middleware(['auth', EnsureAdmin::class])->prefix('admin')->name('admin.')
     Route::get('/expenses', [OperationsController::class, 'expenses'])->name('expenses.index');
     Route::get('/expenses/new', [OperationsController::class, 'expenseCreate'])->name('expenses.create');
     Route::post('/expenses', [OperationsController::class, 'expenseStore'])->name('expenses.store');
+    Route::get('/collections', [\App\Http\Controllers\Admin\CollectionReportController::class,'index'])->name('reports.collections');
+    Route::get('/unit-utilities', [\App\Http\Controllers\Admin\UtilitiesController::class,'index'])->name('utilities.index');
+    Route::get('/unit-utilities/new', [\App\Http\Controllers\Admin\UtilitiesController::class,'create'])->name('utilities.create');
+    Route::post('/unit-utilities', [\App\Http\Controllers\Admin\UtilitiesController::class,'store'])->name('utilities.store');
     Route::get('/reports', [DashboardController::class, 'reports'])->name('reports.index');
     Route::get('/reports/{kind}', [DashboardController::class, 'reports'])->whereIn('kind', ['rental', 'expenses', 'occupancy', 'overdue'])->name('reports.show');
     Route::get('/inquiries', [InquiryController::class, 'index'])->name('inquiries.index');

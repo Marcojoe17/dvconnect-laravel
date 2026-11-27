@@ -36,7 +36,7 @@ class RentalApplicationController extends Controller
                 // Coordinate with admin assignment/deletion so a room cannot disappear mid-application.
                 $room = Room::whereKey($data['room_id'])->lockForUpdate()->firstOrFail();
                 if (! $room->is_available) {
-                    throw \Illuminate\Validation\ValidationException::withMessages(['room_id' => 'That room is no longer available. Choose another room.']);
+                    throw \Illuminate\Validation\ValidationException::withMessages(['room_id' => 'That unit is no longer available. Choose another unit.']);
                 }
                 $path = $request->file('valid_id')->store('valid-ids', 'local');
                 $record = RentalApplication::create([

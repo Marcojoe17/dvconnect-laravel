@@ -8,13 +8,20 @@ use Illuminate\Database\Eloquent\Model;
 class Room extends Model
 {
     public const TYPES = [
-        'single' => 'Single Room',
-        'shared' => 'Shared Room',
-        'family' => 'Family Room',
+        'single' => 'Single Unit',
+        'shared' => 'Shared Unit',
+        'family' => 'Family Unit',
     ];
 
+    public const AMENITIES = ['Bed', 'Drawers', 'Chairs', 'Tables', 'Aircon', 'Electric Fan', 'Closet', 'Private Bathroom', 'Kitchen', 'Wi-Fi', 'Parking'];
+
+    public function getNameAttribute($value): string { return $this->unit_number ? 'Unit '.$this->unit_number : preg_replace('/^Room\b/i', 'Unit', (string)$value); }
+    public function getAvailableSlotsAttribute(): int { return \App\Support\UnitCapacity::remaining($this); }
+    public function utilityCharges() { return $this->hasMany(UnitUtilityCharge::class); }
+    public function getLatestUtilityAttribute() { return $this->utilityCharges()->latest('period')->first(); }
+
     protected $fillable = [
-        'name', 'type', 'price', 'capacity', 'size_sqm',
+        'unit_number', 'name', 'type', 'price', 'capacity', 'size_sqm',
         'status', 'amenities', 'description', 'photo', 'photos', 'bedroom_count',
     ];
 

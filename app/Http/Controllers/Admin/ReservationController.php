@@ -19,13 +19,13 @@ class ReservationController extends Controller {
         return response()->file(Storage::disk('local')->path($reservation->proof_path),['Cache-Control'=>'private, no-store','X-Content-Type-Options'=>'nosniff']);
     }
     public function review(Request $r,Reservation $reservation) {
-        $data=$r->validate(['decision'=>['required',Rule::in(['completed','cancelled'])]]);
+        $data=$r->validate(['decision'=>['required',Rule::in(['completed','cancelled'])],'coverage_note'=>['nullable','string','max:2000']]);
         DB::transaction(function()use($r,$reservation,$data){
             $room=Room::whereKey($reservation->room_id)->lockForUpdate()->firstOrFail();
             $record=Reservation::whereKey($reservation->id)->lockForUpdate()->firstOrFail();
             if($record->status!=='pending' || !$record->submitted_at) throw ValidationException::withMessages(['reservation'=>'Only submitted pending reservations can be reviewed.']);
             if($data['decision']==='completed' && (!$room->is_available || UnitCapacity::remaining($room)<($record->occupant_count??1))) throw ValidationException::withMessages(['reservation'=>'The unit is no longer available. Resolve existing assignments before confirming.']);
-            $record->update(['status'=>$data['decision'],'reviewed_by'=>$r->user()->id,'confirmed_at'=>$data['decision']==='completed'?now():null]);
+            $record->update(['status'=>$data['decision'],'coverage_note'=>$data['coverage_note']??null,'reviewed_by'=>$r->user()->id,'confirmed_at'=>$data['decision']==='completed'?now():null]);
         },3);
         return $data['decision']==='completed' ? redirect()->route('admin.reservations.account',$reservation)->with('status','Downpayment confirmed. Create the tenant account below.')
             : redirect()->route('admin.reservations.show',$reservation)->with('status','Reservation cancelled. Arrange any refund directly with the applicant.');

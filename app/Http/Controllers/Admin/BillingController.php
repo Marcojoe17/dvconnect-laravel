@@ -65,7 +65,7 @@ class BillingController extends Controller
     {
         $data = $request->validate([
             'tenancy_id' => ['required', 'integer', 'exists:tenancies,id'],
-            'type' => ['required', Rule::in(['rent', 'water', 'electricity', 'other'])],
+            'type' => ['required', Rule::in(['rent', 'deposit', 'other'])],
             'title' => ['required', 'string', 'max:190'], 'period' => ['required', 'date_format:Y-m'],
             'due_date' => ['required', 'date'], 'amount' => ['required', 'numeric', 'decimal:0,2', 'min:0.01', 'max:99999999.99'],
         ]);
@@ -77,23 +77,27 @@ class BillingController extends Controller
         });
         return redirect()->route('admin.payments.index')->with('status', 'Bill issued to the selected tenant.');
     }
-    public function record()
+    public function record(Request $request)
     {
-        return view('admin.payments.record', ['bills' => Bill::with('payments', 'tenancy.user', 'tenancy.room')->orderByDesc('period')->get()->filter(fn ($b) => $b->balance_cents > 0 && ! $b->has_pending)]);
+        $selected=$request->validate(['room_id'=>['nullable','integer','exists:rooms,id']])['room_id']??null;
+        $selected=old('room_id',$selected);
+        return view('admin.payments.record', ['rooms'=>Room::orderBy('unit_number')->orderBy('name')->get(),'selectedRoom'=>$selected,
+            'bills' => $selected ? Bill::with('payments', 'tenancy.user', 'tenancy.room')->whereHas('tenancy',fn($q)=>$q->where('room_id',$selected))->orderByDesc('period')->get()->filter(fn ($b) => $b->balance_cents > 0 && ! $b->has_pending) : collect()]);
     }
     public function store(Request $request)
     {
-        $data = $request->validate(['bill_id' => ['required', 'integer', 'exists:bills,id'],
+        $data = $request->validate(['room_id'=>['required','integer','exists:rooms,id'],'note'=>['nullable','string','max:2000'],'bill_id' => ['required', 'integer', 'exists:bills,id'],
             'amount' => ['required', 'numeric', 'decimal:0,2', 'min:0.01', 'max:99999999.99'],
             'paid_on' => ['required', 'date', 'before_or_equal:today'], 'reference_number' => ['nullable', 'string', 'max:100'],
-            'received' => ['accepted'],
         ]);
         $payment = DB::transaction(function () use ($data) {
             $bill = Bill::whereKey($data['bill_id'])->lockForUpdate()->firstOrFail();
+            if((int)$bill->tenancy->room_id!==(int)$data['room_id'])throw ValidationException::withMessages(['bill_id'=>'Choose a bill belonging to the selected unit.']);
+            if($bill->type==='deposit' && !filled($data['note']??null))throw ValidationException::withMessages(['note'=>'Record what this deposit covers, including any agreed damages or maintenance coverage.']);
             $amount = Money::cents((string) $data['amount']);
             if ($bill->has_pending || $amount > $bill->balance_cents) { throw ValidationException::withMessages(['amount' => 'This bill has a pending payment or the amount exceeds its balance.']); }
             $payment = $bill->payments()->create(['amount_cents' => $amount, 'method' => 'Cash', 'paid_on' => $data['paid_on'],
-                'reference_number' => $data['reference_number'] ?? null, 'pending_bill_id' => $bill->id, 'status' => 'pending']);
+                'note'=>$data['note']??null,'reference_number' => $data['reference_number'] ?? null, 'pending_bill_id' => $bill->id, 'status' => 'pending']);
             $payment->review(true);
             return $payment;
         }, 3);

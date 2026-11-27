@@ -31,7 +31,7 @@ class TenantMaintenanceController extends Controller
     public function store(Request $request)
     {
         $tenancy = $request->user()->currentTenancy();
-        abort_unless($tenancy, 403, 'An active room assignment is required to request maintenance.');
+        abort_unless($tenancy, 403, 'An active unit assignment is required to request maintenance.');
         $data = $request->validate([
             'issue_type' => ['required', Rule::in(MaintenanceRequest::ISSUE_TYPES)],
             'subject' => ['required', 'string', 'max:190'],

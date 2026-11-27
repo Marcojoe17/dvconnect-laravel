@@ -1,9 +1,6 @@
 @extends('layouts.admin')
-@section('title', 'Announcements')
-
+@section('title','Announcements')
 @section('content')
-<div class="page-heading"><h1>Announcements</h1><a class="btn btn-tan" href="{{ route('admin.announcements.create') }}">Create Announcement</a></div>
-<div class="table-scroll"><table class="tenant-table"><thead><tr><th>Title</th><th>Sent To</th><th>Date Sent</th><th>Bill Links</th><th>Action</th></tr></thead><tbody>
-@forelse($announcements as $announcement)<tr><td>{{ $announcement->title }}</td><td>{{ $announcement->room_id ? ($roomNames[$announcement->room_id] ?? 'Room') : 'All tenants' }}</td><td>{{ $announcement->published_at->format('M j, Y') }}</td><td>{{ $announcement->bill_types ? implode(', ', array_map('ucfirst', $announcement->bill_types)) : '—' }}</td><td><a href="{{ route('admin.announcements.show', $announcement) }}">View</a></td></tr>@empty<tr><td colspan="5" class="muted">No announcements yet.</td></tr>@endforelse
-</tbody></table></div>{{ $announcements->links('tenant._pagination') }}
+<div class="page-heading"><div><p class="eyebrow">COMMUNITY UPDATES</p><h1>Announcements</h1><p>Published notices and the tenants who receive them.</p></div><a class="btn btn-primary" href="{{ route('admin.announcements.create') }}">Create Announcement</a></div>
+<div class="notice-feed">@forelse($announcements as $announcement)<article class="card notice-card"><div class="notice-meta"><span class="badge badge-ok">Published</span><time datetime="{{ $announcement->published_at->toIso8601String() }}">{{ $announcement->published_at->format('M j, Y · g:i a') }}</time></div><h2>{{ $announcement->title }}</h2><p class="preserve-lines">{{ \Illuminate\Support\Str::limit($announcement->body,240) }}</p><div class="notice-bottom"><span>To: {{ $announcement->room_id ? ($roomNames[$announcement->room_id] ?? 'Unit') : 'All tenants' }}</span><a class="btn btn-outline" href="{{ route('admin.announcements.show',$announcement) }}">Read Announcement</a></div></article>@empty<section class="card empty-notice"><h2>No announcements yet</h2><p>Create a notice for all tenants or a specific unit.</p></section>@endforelse</div>{{ $announcements->links('tenant._pagination') }}
 @endsection

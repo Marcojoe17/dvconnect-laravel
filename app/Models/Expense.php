@@ -4,7 +4,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Expense extends Model
 {
-    public const TYPES = ['water' => 'Water Bill', 'electricity' => 'Electricity Bill', 'other' => 'Other Expense'];
-    protected $fillable = ['type', 'billing_month', 'incurred_on', 'description', 'amount_cents', 'note'];
+    public const TYPES = ['utilities'=>'Water & Electricity', 'water' => 'Water (legacy)', 'electricity' => 'Electricity (legacy)', 'other' => 'Other Expense'];
+    protected $fillable = ['type', 'billing_month', 'incurred_on', 'description', 'amount_cents', 'note', 'water_cents', 'electricity_cents'];
     protected $casts = ['billing_month' => 'date', 'incurred_on' => 'date', 'amount_cents' => 'integer'];
 }

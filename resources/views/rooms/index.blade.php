@@ -19,7 +19,7 @@
     </form>
     <section class="room-results">
         <p class="eyebrow">A LITTLE SPACE FOR YOUR NEXT CHAPTER</p>
-        <div class="room-results-heading"><h1 class="page-title">Units at Dacsville</h1><span class="results-count">{{ $rooms->count() }} {{ $rooms->count() === 1 ? 'room' : 'rooms' }}</span></div>
+        <div class="room-results-heading"><h1 class="page-title">Units at Dacsville</h1><span class="results-count">{{ $rooms->count() }} {{ $rooms->count() === 1 ? 'bedroom' : 'bedrooms' }}</span></div>
         <p class="muted room-results-intro">Find a comfortable space that works for you.</p>
         <div class="room-search"><input class="search" type="search" name="q" form="filters" value="{{ $search }}" placeholder="Search unit or keyword..." aria-label="Search units"><button class="btn btn-primary" type="submit" form="filters">Search</button></div>
         <div class="grid grid-3">

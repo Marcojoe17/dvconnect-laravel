@@ -4,6 +4,12 @@ Laravel source overlay for your DVConnect boarding-house application. Use the
 existing Laravel 12 project and database, or `setup.sh` for a new installation.
 PHP 8.2+, Composer and Laravel's normal extensions are required.
 
+## Individual and group applications
+
+Use `install-group-applications.php` for the latest individual/group application
+update. See `GROUP_APPLICATION_SETUP.md` for PowerShell commands, person cards,
+one downpayment, separate accounts and precise rent sharing.
+
 ## Latest update: reservations and tenant invitations
 
 Read **RESERVATION_WORKFLOW_SETUP.md** for the Windows update, exact navigation,
@@ -68,3 +74,23 @@ recovery and reservation downpayment accounting.
 The older account, design and standalone button installers describe previous
 versions. They are kept for reference; use the reservation workflow installer
 for this version and do not run the older installers afterward.
+
+
+## Optional free online demo
+
+For disposable Render testing, apply `install-free-hosting.php` inside your complete Laravel app. Follow `FREE_HOSTING_SETUP.md`. This option keeps local data unchanged, uses fresh demo data online, disables real email and offers owner-only tenant setup links. Free hosting does not preserve SQLite/uploads reliably. Docker building and live deployment still need verification on Render.
+
+
+## Online Message Owner fix
+
+Apply `install-message-owner-fix.php` beside artisan and follow `MESSAGE_OWNER_FIX_SETUP.md` to publish and test guest/owner chat. This patch preserves local data and adds sending feedback, error recovery, and resumed mobile polling.
+
+
+## Admin capacity dropdown
+
+Apply `install-unit-capacity.php` beside artisan to select a unit capacity of 1–12 tenants. See `UNIT_CAPACITY_SETUP.md` for applying and publishing the update.
+
+
+## November review revisions
+
+Apply `install-review-update.php` beside artisan and follow `REVIEW_UPDATE_SETUP.md`. It includes numeric unit numbers, amenities checklists, slots, combined utilities, revised cash recording, maintenance actions, announcements, private tenant messaging, daily collections and report export. Apply the additive migration; do not reset the database.

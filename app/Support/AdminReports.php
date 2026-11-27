@@ -24,8 +24,8 @@ class AdminReports
                 'due' => $totalDue, 'collected' => $collected, 'outstanding' => max(0, $totalDue - $collected),
                 'rate' => $totalDue > 0 ? round(100 * $collected / $totalDue, 1) : 0,
                 'income' => (int) $payments->filter(fn ($pay) => $pay->paid_on->month === $month)->sum('amount_cents'),
-                'water' => (int) $costs->where('type', 'water')->sum('amount_cents'),
-                'electricity' => (int) $costs->where('type', 'electricity')->sum('amount_cents'),
+                'water' => (int) $costs->where('type', 'water')->sum('amount_cents') + $costs->where('type','utilities')->sum('water_cents'),
+                'electricity' => (int) $costs->where('type', 'electricity')->sum('amount_cents') + $costs->where('type','utilities')->sum('electricity_cents'),
                 'other' => (int) $costs->where('type', 'other')->sum('amount_cents'),
                 'expenses' => (int) $costs->sum('amount_cents'),
             ];

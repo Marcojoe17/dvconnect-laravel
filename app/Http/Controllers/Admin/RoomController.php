@@ -29,7 +29,7 @@ class RoomController extends Controller
         // Keep a larger legacy unit editable without silently reducing its capacity.
         if ($room?->exists && (int) $room->capacity > 12) $capacities[] = (int) $room->capacity;
         $data = $request->validate([
-            'name' => ['required', 'string', 'max:120'],
+            'unit_number' => ['required', 'integer', 'min:1', 'max:999999', Rule::unique('rooms','unit_number')->ignore($room?->id)],
             'type' => ['required', Rule::in(array_keys(Room::TYPES))],
             'price' => ['required', 'integer', 'min:0', 'max:99999999'],
             'capacity' => ['required', 'integer', Rule::in($capacities)],
@@ -38,11 +38,15 @@ class RoomController extends Controller
             'photos_upload.*' => ['image','mimes:jpg,jpeg,png','max:4096'],
             'size_sqm' => ['nullable', 'integer', 'min:1', 'max:65535'],
             'status' => ['required', Rule::in(['available', 'occupied'])],
-            'amenities' => ['nullable', 'string', 'max:2000'],
+            'amenities' => ['nullable', 'array', 'max:30'],
+            'amenities.*' => ['string', 'max:120', 'distinct'],
             'description' => ['nullable', 'string', 'max:4000'],
             'photo_upload' => ['nullable', 'image', 'mimes:jpg,jpeg,png', 'max:4096'],
         ]);
-        $data['amenities'] = array_values(array_filter(array_map('trim', explode(',', $data['amenities'] ?? ''))));
+        $data['name'] = 'Unit '.(int)$data['unit_number'];
+        $allowed=array_unique(array_merge(Room::AMENITIES, $room?->amenities ?? []));
+        if(array_diff($data['amenities'] ?? [],$allowed)) throw ValidationException::withMessages(['amenities'=>'Choose amenities from the checklist.']);
+        $data['amenities']=array_values($data['amenities'] ?? []);
         unset($data['photo_upload'], $data['photos_upload']);
         if (empty($data['bedroom_count'])) $data['bedroom_count']=1;
         return $data;
@@ -57,8 +61,8 @@ class RoomController extends Controller
             $data['photos']=array_map(fn($p)=>'storage/'.$p,$paths);
             if($paths) $data['photo']='storage/'.$paths[0];
             $room=Room::create($data);
-        } catch(\Throwable $e) { foreach($paths as $path) Storage::disk('public')->delete($path); throw $e; }
-        return redirect()->route('admin.rooms.show',$room)->with('status','Unit uploaded.');
+        } catch(\Throwable $e) { foreach($paths as $path) Storage::disk('public')->delete($path); if($e instanceof \Illuminate\Database\UniqueConstraintViolationException)throw ValidationException::withMessages(['unit_number'=>'This unit number is already in use.']); throw $e; }
+        return redirect()->route('admin.rooms.show',$room)->with('status','Unit added.');
     }
     public function update(Request $request, Room $room) {
         $data=$this->data($request,$room);$paths=[];
@@ -74,7 +78,7 @@ class RoomController extends Controller
                 if($paths) { $data['photos']=array_map(fn($p)=>'storage/'.$p,$paths);$data['photo']='storage/'.$paths[0]; }
                 $record->update($data);return $old;
             },3);
-        } catch(\Throwable $e) { foreach($paths as $path) Storage::disk('public')->delete($path); throw $e; }
+        } catch(\Throwable $e) { foreach($paths as $path) Storage::disk('public')->delete($path); if($e instanceof \Illuminate\Database\UniqueConstraintViolationException)throw ValidationException::withMessages(['unit_number'=>'This unit number is already in use.']); throw $e; }
         if($paths) foreach($oldPhotos as $photo) if(str_starts_with($photo,'storage/room-photos/')) Storage::disk('public')->delete(substr($photo,8));
         return redirect()->route('admin.rooms.show',$room)->with('status','Unit updated.');
     }
@@ -82,12 +86,12 @@ class RoomController extends Controller
     {
         DB::transaction(function () use ($room) {
             $record = Room::whereKey($room->id)->lockForUpdate()->firstOrFail();
-            if ($record->tenancies()->exists() || RentalApplication::where('room_id', $record->id)->exists() || \App\Models\Reservation::where('room_id',$record->id)->exists()) {
-                throw ValidationException::withMessages(['room' => 'Rooms with occupancy or application history cannot be deleted.']);
+            if ($record->utilityCharges()->exists() || $record->tenancies()->exists() || RentalApplication::where('room_id', $record->id)->exists() || \App\Models\Reservation::where('room_id',$record->id)->exists()) {
+                throw ValidationException::withMessages(['room' => 'Units with occupancy or application history cannot be deleted.']);
             }
             $record->delete();
         }, 3);
         foreach(array_unique(array_filter(array_merge($room->photos??[],[$room->photo]))) as $photo) if(str_starts_with($photo,'storage/room-photos/')) Storage::disk('public')->delete(substr($photo,8));
-        return redirect()->route('admin.rooms.index')->with('status', 'Unused room deleted.');
+        return redirect()->route('admin.rooms.index')->with('status', 'Unused unit deleted.');
     }
 }

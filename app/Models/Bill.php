@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Bill extends Model
 {
-    protected $fillable = ['tenancy_id', 'type', 'title', 'period', 'due_date', 'amount_cents'];
+    protected $fillable = ['tenancy_id', 'type', 'title', 'period', 'due_date', 'amount_cents', 'unit_utility_charge_id', 'water_cents', 'electricity_cents'];
     protected $casts = ['period' => 'date', 'due_date' => 'date', 'amount_cents' => 'integer'];
 
     public function tenancy(): BelongsTo { return $this->belongsTo(Tenancy::class); }

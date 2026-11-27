@@ -11,7 +11,7 @@
         </div>
         <section>
             <h2>{{ $tenancy->room->name }} <span class="badge badge-bad">Occupied</span></h2>
-            <p>Monthly Rent: ₱{{ number_format($tenancy->monthly_rent_cents / 100, 2) }}</p>
+            @include('components.unit-summary',['room'=>$tenancy->room])<p>Monthly Rent: ₱{{ number_format($tenancy->monthly_rent_cents / 100, 2) }}</p>
             <p>Move-in Date: {{ $tenancy->move_in_date->format('F j, Y') }}</p>
             <p>Unit Type: {{ $tenancy->room->type_label }} · Number of Pax {{ $tenancy->room->capacity }} pax</p>
             <ul class="amenities">@foreach($tenancy->room->amenities ?? [] as $amenity)<li>{{ $amenity }}</li>@endforeach</ul>

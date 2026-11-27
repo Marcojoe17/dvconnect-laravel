@@ -1,4 +1,6 @@
 <?php
+if (is_file(getcwd().'/database/migrations/2026_11_27_000009_add_review_revisions.php')) { echo "The review update already includes this feature. Use install-review-update.php for the current version.\n"; exit(0); }
+
 // Run inside dvconnect-app beside artisan: php install-group-applications.php
 if (PHP_SAPI !== 'cli') { http_response_code(403); exit('Run this update from Command Prompt.'); }
 $root = getcwd();

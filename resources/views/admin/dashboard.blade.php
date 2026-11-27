@@ -2,7 +2,7 @@
 @section('title', 'Admin Dashboard')
 
 @section('content')
-<h1>Welcome, {{ auth()->user()->name }}!</h1><p class="muted">Here's your overview.</p>
+<h1>Welcome, {{ auth()->user()->name }}!</h1><p class="muted">Here's your overview.</p><p><a class="btn btn-outline" href="{{ route('admin.reports.collections',['from'=>today()->toDateString(),'to'=>today()->toDateString()]) }}">Today’s Sales &amp; Collections</a></p>
 <div class="admin-stats">
     <div class="card stat"><span class="muted">Total Units</span><strong>{{ $totalRooms }}</strong></div>
     <div class="card stat"><span class="muted">Available Units</span><strong>{{ $availableRooms }}</strong></div>

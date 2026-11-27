@@ -18,6 +18,8 @@
 <script src="{{ asset('js/workflow.js') }}?v={{ filemtime(public_path('js/workflow.js')) }}" defer></script>
 <link rel="stylesheet" href="{{ asset('css/group-application.css') }}?v={{ filemtime(public_path('css/group-application.css')) }}">
 <script src="{{ asset('js/group-application.js') }}?v={{ filemtime(public_path('js/group-application.js')) }}" defer></script>
+<link rel="stylesheet" href="{{ asset('css/review-update.css') }}?v={{ filemtime(public_path('css/review-update.css')) }}">
+<script src="{{ asset('js/review-update.js') }}?v={{ filemtime(public_path('js/review-update.js')) }}" defer></script>
 </head>
 <body class="public-shell">
     <a class="skip-link" href="#public-content">Skip to content</a>
