@@ -15,10 +15,12 @@
         <dt>Due Date</dt><dd>{{ $bill->due_date->format('m/d/Y') }}</dd>
         <dt><strong>Balance</strong></dt><dd><strong>₱{{ number_format($bill->balance_cents / 100, 2) }}</strong></dd>
     </dl>
+@include('components.monthly-bill-summary', ['bill' => $bill])
+
     @if($bill->has_pending)<p class="muted">A payment is awaiting owner verification. It will reduce your balance once confirmed.</p>@endif
     <div class="card-actions">
         @if($bill->balance_cents > 0 && ! $bill->has_pending)<a class="btn btn-tan" href="{{ route('tenant.payments.method', $bill) }}">Choose Payment Method</a>@endif
-        <a class="btn btn-outline" href="{{ route('tenant.payments.index') }}">Back</a>
+        
     </div>
 </section>
 @endsection

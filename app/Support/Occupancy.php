@@ -41,6 +41,9 @@ class Occupancy
             $tenancy = Tenancy::whereKey($record->id)->lockForUpdate()->firstOrFail();
             if ($tenancy->closed_at) { throw ValidationException::withMessages(['tenancy' => 'This occupancy has already ended.']); }
             $scheduled = $tenancy->move_in_date->isAfter(today());
+            if (!$scheduled && $tenancy->bills()->where('advance_cents','>',0)->get()->contains(fn($bill)=>($bill->billing_details['final_month_advance']??false) && $bill->period->format('Y-m')!==today()->format('Y-m'))) {
+                throw ValidationException::withMessages(['tenancy'=>'A final-month advance was applied to another billing month. Correct that bill with the owner before ending occupancy in a different month.']);
+            }
             $tenancy->update(['end_date' => $scheduled ? null : today(), 'closed_at' => now()]);
             $hasOccupants = $room->tenancies()->whereNull('closed_at')->where(fn ($q) => $q->whereNull('end_date')->orWhereDate('end_date', '>=', today()))->exists();
             $room->update(['status' => $hasOccupants ? 'occupied' : 'available']);

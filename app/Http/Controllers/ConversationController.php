@@ -9,7 +9,7 @@ class ConversationController extends Controller {
     }
     public function create(Request $r) {
         $room=$r->filled('room')?Room::findOrFail($r->integer('room')):null;
-        $threads=Conversation::where(function($q)use($r){$q->where(fn($guest)=>$guest->whereNull('user_id')->whereIn('public_id',$r->session()->get('guest_conversations',[])));if($r->user()&&!$r->user()->is_admin)$q->orWhere('user_id',$r->user()->id);})->latest()->get();
+        $threads=Conversation::with('room')->withCount('messages')->where(function($q)use($r){$q->where(fn($guest)=>$guest->whereNull('user_id')->whereIn('public_id',$r->session()->get('guest_conversations',[])));if($r->user()&&!$r->user()->is_admin)$q->orWhere('user_id',$r->user()->id);})->latest('updated_at')->get();
         return view('messages.create',compact('room','threads'));
     }
     public function store(Request $r) {
@@ -25,13 +25,15 @@ class ConversationController extends Controller {
         $ids=$r->session()->get('guest_conversations',[]);$ids[]=$thread->public_id;$r->session()->put('guest_conversations',$ids);
         return redirect()->route('messages.show',$thread->public_id);
     }
-    public function show(Request $r,string $publicId) { $conversation=$this->own($r,$publicId);$conversation->setRelation('messages',$conversation->messages()->reorder('id','desc')->limit(100)->get()->reverse()->values());return view('messages.show',compact('conversation')); }
+    public function show(Request $r,string $publicId) { $conversation=$this->own($r,$publicId);$conversation->setRelation('messages',$conversation->messages()->reorder('id','desc')->limit(100)->get()->reverse()->values());$threads=Conversation::with('room')->withCount('messages')->where(function($q)use($r){$q->where(fn($guest)=>$guest->whereNull('user_id')->whereIn('public_id',$r->session()->get('guest_conversations',[])));if($r->user()&&!$r->user()->is_admin)$q->orWhere('user_id',$r->user()->id);})->latest('updated_at')->limit(30)->get();return view('messages.show',compact('conversation','threads')); }
     public function feed(Request $r,string $publicId) { $data=$r->validate(['after'=>['nullable','integer','min:0']]); return response()->json($this->own($r,$publicId)->messages()->where('id','>',$data['after']??0)->select('id','body','from_owner','created_at')->limit(100)->get())->header('Cache-Control','private, no-store'); }
     public function reply(Request $r,string $publicId) {
         $thread=$this->own($r,$publicId);$data=$r->validate(['body'=>['required','string','max:5000']]);
         $message=\Illuminate\Support\Facades\DB::transaction(function()use($thread,$data){
+            $thread=Conversation::whereKey($thread->id)->lockForUpdate()->firstOrFail();
             $message=$thread->messages()->create($data+['from_owner'=>false]);
             $thread->touch();
+            \App\Services\ConversationInbox::restoreOnNewMessage($thread->id);
             return $message;
         });
         if($r->expectsJson())return response()->json($message->only(['id','body','from_owner','created_at']),201)->header('Cache-Control','private, no-store');

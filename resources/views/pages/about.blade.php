@@ -1,25 +1,9 @@
 @extends('layouts.app')
-@section('title', 'About')
-
+@section('title','About Dacsville')
 @section('content')
-<div class="container">
-    <section class="about-hero">
-        <div>
-            <h1>About DVConnect</h1>
-            <p class="lead">DVConnect is the online home of our boarding house at Dacsville: a safe, comfortable, and affordable place for students and working professionals.</p>
-            <p class="muted">Browse available rooms, send an inquiry, and apply to rent, all in one place. Tenants can also pay rent, send maintenance requests, and read announcements from the owner.</p>
-            <a class="btn btn-tan" href="{{ route('units.index', ['available' => 1]) }}">View Available Units</a>
-        </div>
-        <div class="photo">House photo</div>
-    </section>
-
-    <section class="section" style="padding-top:1rem">
-        <h2>Why stay with us</h2>
-        <div class="grid grid-3">
-            <div class="card card-pad"><h3>Safe</h3><p class="muted">A secure place to live, with an owner you can reach anytime.</p></div>
-            <div class="card card-pad"><h3>Comfortable</h3><p class="muted">Well-ventilated rooms with a bed, closet, electric fan, Wi-Fi, and study table.</p></div>
-            <div class="card card-pad"><h3>Affordable</h3><p class="muted">Monthly rates from ₱3,000, with rooms for one, two, or a small family.</p></div>
-        </div>
-    </section>
-</div>
+@php($propertyImages=\App\Support\DacsvilleMedia::images())
+<div class="container"><section class="about-hero"><div><p class="eyebrow">LIFE AT DACSVILLE</p><h1>Get to know your next home.</h1><p class="lead">DVConnect helps you find and manage your stay at Dacsville in Urdaneta City.</p><p class="muted">Explore units, check remaining slots, message the owner, and reserve online. Your rent and shared utilities start from your actual move-in date.</p><div class="card-actions"><a class="btn btn-tan" href="{{ route('units.index',['available'=>1]) }}">Explore Available Units</a><a class="btn btn-outline" href="{{ \App\Support\DacsvilleLocation::MAP_URL }}" target="_blank" rel="noopener noreferrer">Open in Google Maps</a></div></div>
+@if($propertyImages)<a class="about-property-cover" href="{{ asset($propertyImages[0]) }}" target="_blank" rel="noopener"><img src="{{ asset($propertyImages[0]) }}" alt="{{ \App\Support\DacsvilleMedia::caption($propertyImages[0]) }}" fetchpriority="high"></a>@else<div class="photo">Dacsville property photos</div>@endif</section>
+@if($propertyImages)<section class="section property-highlights"><p class="eyebrow">TAKE A LOOK AROUND</p><h2>Dacsville highlights</h2><p class="muted">Real photos of the property. Select a photo to view it in full.</p><div class="property-highlight-grid">@foreach($propertyImages as $image)<a class="property-highlight" href="{{ asset($image) }}" target="_blank" rel="noopener"><img src="{{ asset($image) }}" alt="{{ \App\Support\DacsvilleMedia::caption($image) }}" loading="lazy"><span>{{ \App\Support\DacsvilleMedia::caption($image) }}</span></a>@endforeach</div></section>@endif
+<section class="section"><div class="grid grid-3"><article class="card card-pad"><h3>Find a unit</h3><p class="muted">Browse amenities, monthly rent and remaining slots before you reserve.</p></article><article class="card card-pad"><h3>Stay connected</h3><p class="muted">Message the owner, follow announcements and submit maintenance requests.</p></article><article class="card card-pad"><h3>Clear billing</h3><p class="muted">View rent, water and electricity charges with the dates and calculation details.</p></article></div></section></div>
 @endsection

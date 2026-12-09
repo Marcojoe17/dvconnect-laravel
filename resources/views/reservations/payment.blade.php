@@ -4,6 +4,7 @@
 @include('components.back-button', ['href'=>route('units.show',$reservation->room),'label'=>'Back to Unit Details'])
 <p class="eyebrow">RESERVE YOUR SPACE · STEP 2 OF 3</p><h1>Downpayment</h1><p>{{ $reservation->occupant_count??1 }} {{ ($reservation->occupant_count??1)===1?'person':'people' }} · One payment for this reservation</p><section class="card portal-form">
 <h2>{{ $reservation->room->name }}</h2><p>Downpayment due: <strong>₱{{ number_format($reservation->downpayment_cents / 100,2) }}</strong></p>
+@include('components.house-policy',['reservation'=>$reservation])
 <form method="POST" action="{{ route('reservations.submit',$reservation->public_id) }}" enctype="multipart/form-data" data-payment-form>@csrf
 <fieldset class="method-grid"><legend>Choose payment method</legend>
 <label class="method-card"><input type="radio" name="payment_method" value="Cash" @checked(old('payment_method','Cash')==='Cash') required><strong>Cash</strong><span>Pay the owner in person. The owner confirms receipt.</span></label>

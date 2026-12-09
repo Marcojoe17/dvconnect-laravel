@@ -2,7 +2,7 @@
 @section('title', 'Maintenance Requests')
 
 @section('content')
-<h1>Maintenance Requests</h1>
+<div class="page-heading"><div><h1>Maintenance Requests</h1><p class="page-intro">Report a repair and follow its progress.</p></div>@if($tenancy)<a class="btn btn-primary" href="{{ route('tenant.maintenance.create') }}">Report a New Issue</a>@endif</div>
 <div class="table-scroll"><table class="tenant-table">
     <thead><tr><th>Date Filed</th><th>Issue Type</th><th>Unit</th><th>Date Resolved</th><th>Status</th><th>Action</th></tr></thead>
     <tbody>@forelse($requests as $record)
@@ -10,5 +10,5 @@
     @empty<tr><td colspan="6" class="muted">No maintenance requests yet.</td></tr>@endforelse</tbody>
 </table></div>
 {{ $requests->links('tenant._pagination') }}
-@if($tenancy)<a class="btn btn-tan" href="{{ route('tenant.maintenance.create') }}">New Maintenance Request</a>@else @include('tenant._unassigned') @endif
+@if(!$tenancy) @include('tenant._unassigned') @endif
 @endsection

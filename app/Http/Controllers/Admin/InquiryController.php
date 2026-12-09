@@ -11,7 +11,7 @@ use Illuminate\Validation\ValidationException;
 
 class InquiryController extends Controller
 {
-    public function index() { return view('admin.inquiries.index', ['inquiries' => Inquiry::with('room')->withCount('replies')->latest()->paginate(20, ['*'], 'inquiries_page'), 'conversations' => \App\Models\Conversation::with('room')->withCount('messages')->latest('updated_at')->paginate(20, ['*'], 'messages_page')]); }
+    public function index() { return view('admin.inquiries.index', ['inquiries' => Inquiry::with('room')->withCount('replies')->latest()->paginate(20, ['*'], 'inquiries_page'), 'conversations' => \App\Services\ConversationInbox::forAdmin(auth()->id())->with('room')->withCount('messages')->latest('updated_at')->paginate(20, ['*'], 'messages_page')]); }
     public function show(Inquiry $inquiry) { return view('admin.inquiries.show', ['inquiry' => $inquiry->load('room', 'replies')]); }
     public function reply(Request $request, Inquiry $inquiry)
     {

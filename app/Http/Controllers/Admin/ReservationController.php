@@ -13,7 +13,7 @@ class ReservationController extends Controller {
         return view('admin.reservations.index',['reservations'=>Reservation::with('room')->whereNotNull('submitted_at')
             ->when($data['status']??null,fn($q,$s)=>$q->where('status',$s))->latest()->paginate(20)->withQueryString()]);
     }
-    public function show(Reservation $reservation) { return view('admin.reservations.show',['reservation'=>$reservation->load('room','tenant','invitation','members.tenant','members.invitation')]); }
+    public function show(Reservation $reservation) { return view('admin.reservations.show',['reservation'=>$reservation->load('room','tenant','invitation','members.tenant','members.invitation','members.tenancy.room')]); }
     public function proof(Reservation $reservation) {
         abort_unless($reservation->proof_path && Storage::disk('local')->exists($reservation->proof_path),404);
         return response()->file(Storage::disk('local')->path($reservation->proof_path),['Cache-Control'=>'private, no-store','X-Content-Type-Options'=>'nosniff']);
@@ -26,13 +26,15 @@ class ReservationController extends Controller {
             if($record->status!=='pending' || !$record->submitted_at) throw ValidationException::withMessages(['reservation'=>'Only submitted pending reservations can be reviewed.']);
             if($data['decision']==='completed' && (!$room->is_available || UnitCapacity::remaining($room)<($record->occupant_count??1))) throw ValidationException::withMessages(['reservation'=>'The unit is no longer available. Resolve existing assignments before confirming.']);
             $record->update(['status'=>$data['decision'],'coverage_note'=>$data['coverage_note']??null,'reviewed_by'=>$r->user()->id,'confirmed_at'=>$data['decision']==='completed'?now():null]);
+            // Confirm payment and provision the saved unit atomically; email is a separate action.
+            if($data['decision']==='completed') ReservationAccounts::provision($record->fresh());
         },3);
-        return $data['decision']==='completed' ? redirect()->route('admin.reservations.account',$reservation)->with('status','Downpayment confirmed. Create the tenant account below.')
+        return $data['decision']==='completed' ? redirect()->route('admin.reservations.account',$reservation)->with('status','Downpayment confirmed. Tenant accounts were created and assigned to the reserved unit automatically. You can now email the account setup links.')
             : redirect()->route('admin.reservations.show',$reservation)->with('status','Reservation cancelled. Arrange any refund directly with the applicant.');
     }
     public function account(Reservation $reservation) {
         abort_unless($reservation->status==='completed',404);
-        return view('admin.reservations.account',['reservation'=>$reservation->load('room','tenant','invitation','members.tenant','members.invitation')]);
+        return view('admin.reservations.account',['reservation'=>$reservation->load('room','tenant','invitation','members.tenant','members.invitation','members.tenancy.room')]);
     }
     public function provision(Request $r,Reservation $reservation) {
         if(in_array(config('mail.mailers.'.config('mail.default').'.transport'),['log','array']) || in_array(config('mail.default'),['log','array']))

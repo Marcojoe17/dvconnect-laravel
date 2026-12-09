@@ -21,7 +21,7 @@ class ReservationAccounts {
    if($record->status!=='completed' || !$record->confirmed_at) throw ValidationException::withMessages(['reservation'=>'Confirm the downpayment first.']);
    $members=self::members($record);$count=(int)($record->occupant_count??1);
    if($members->count()!==$count) throw ValidationException::withMessages(['reservation'=>'The number of saved group members does not match the reservation.']);
-   if($members->every(fn($m)=>$m->tenant_id && $m->tenancy_id)) return;
+   if($members->every(fn($m)=>$m->tenant_id && $m->tenancy_id)) { \App\Services\ReservationFunding::grant($record); return; }
    if($members->contains(fn($m)=>$m->tenant_id || $m->tenancy_id)) throw ValidationException::withMessages(['reservation'=>'This group has an incomplete assignment. Contact the owner before retrying.']);
    if(UnitCapacity::remaining($room,$record->id)<$count) throw ValidationException::withMessages(['reservation'=>'No unit capacity remains for the entire group.']);
    $emails=$members->pluck('email')->map(fn($s)=>strtolower($s));
@@ -29,7 +29,7 @@ class ReservationAccounts {
    // Validate the whole group before creating anyone; never overwrite an existing account.
    foreach($emails as $email) if($email===FixedAdmin::EMAIL || User::whereRaw('LOWER(email) = ?',[$email])->exists())
     throw ValidationException::withMessages(['email'=>'A group member email already belongs to an account. No accounts were overwritten. Contact the applicant.']);
-   $total=$room->price*100;$share=intdiv($total,$count);$remainder=$total%$count;
+   $total=$record->rent_advance_cents ?? $room->price*100;$share=intdiv($total,$count);$remainder=$total%$count;
    foreach($members as $i=>$member){
     $tenant=new User(['name'=>$member->full_name,'email'=>strtolower($member->email),'contact_number'=>$member->contact_number,
      'emergency_contact'=>$member->emergency_contact,'password'=>Str::random(64)]);
@@ -38,6 +38,7 @@ class ReservationAccounts {
     $member->update(['tenant_id'=>$tenant->id,'tenancy_id'=>$tenancy->id]);
     if($i===0) $record->update(['tenant_id'=>$tenant->id,'tenancy_id'=>$tenancy->id]);
    }
+   \App\Services\ReservationFunding::grant($record->fresh());
   },3);
  }
  public static function send(ReservationMember $member,bool $resend=false): string {

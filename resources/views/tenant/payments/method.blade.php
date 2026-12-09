@@ -19,7 +19,7 @@
         </form>
     @else
         <p>This bill is paid or has a payment awaiting review.</p>
-        <a class="btn btn-outline" href="{{ route('tenant.payments.show', $bill) }}">View Bill</a>
+        
     @endif
 </section>
 @endsection

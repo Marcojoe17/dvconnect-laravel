@@ -17,6 +17,37 @@
     const input = form.querySelector('[name=body]');
     const button = form.querySelector('[type=submit]');
     const owner = chat.dataset.chatOwner === 'true';
+    const contact = chat.dataset.chatContact || (owner ? 'Tenant or guest' : 'Owner');
+    const timeFormat = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+    const formatTime = date => Number.isNaN(date.getTime()) ? '' : timeFormat.format(date);
+    list.querySelectorAll('time[datetime]').forEach(time => {
+      const date = new Date(time.getAttribute('datetime'));
+      if (!Number.isNaN(date.getTime())) { time.textContent = formatTime(date); time.title = date.toLocaleString(); }
+    });
+    const sendLabel = button.textContent.trim() || 'Send Message';
+    const newMessages = chat.querySelector('[data-chat-new-messages]');
+    const counter = chat.querySelector('[data-chat-count]');
+    const keyboardHint = chat.querySelector('[data-chat-keyboard-hint]');
+    const desktopKeyboard = window.matchMedia('(pointer: fine)');
+    const resizeComposer = () => {
+      input.style.height = 'auto';
+      input.style.height = `${Math.min(156, Math.max(46, input.scrollHeight))}px`;
+      if (counter) counter.textContent = `${input.value.length.toLocaleString()} / 5,000`;
+    };
+    if (keyboardHint) keyboardHint.textContent = desktopKeyboard.matches
+      ? 'Enter to send · Shift+Enter for a new line' : 'Tap Send Message to send your reply.';
+    input.addEventListener('input', resizeComposer);
+    input.addEventListener('keydown', event => {
+      if (desktopKeyboard.matches && event.key === 'Enter' && !event.shiftKey && !event.isComposing && event.keyCode !== 229) {
+        event.preventDefault();
+        if (!sending && form.requestSubmit) form.requestSubmit(button);
+      }
+    });
+    resizeComposer();
+    newMessages?.addEventListener('click', () => { list.scrollTop = list.scrollHeight; newMessages.hidden = true; });
+    list.addEventListener('scroll', () => {
+      if (newMessages && list.scrollHeight - list.scrollTop - list.clientHeight < 100) newMessages.hidden = true;
+    });
     // Only feed responses advance the cursor. A POST can finish before an older
     // owner reply arrives in a concurrent feed request.
     let cursor = Math.max(0, ...[...list.querySelectorAll('[data-message-id]')].map(m => Number(m.dataset.messageId)));
@@ -32,7 +63,7 @@
       const body = document.createElement('p'); body.textContent = message.body;
       const time = document.createElement('small');
       const date = new Date(message.created_at);
-      time.textContent = `${message.from_owner ? 'Owner' : 'Guest'}${Number.isNaN(date.getTime()) ? '' : ` · ${date.toLocaleString()}`}`;
+      time.textContent = `${message.from_owner === owner ? 'You' : contact}${Number.isNaN(date.getTime()) ? '' : ` · ${formatTime(date)}`}`;
       bubble.append(body, time);
       const next = [...list.querySelectorAll('[data-message-id]')].find(m => Number(m.dataset.messageId) > message.id);
       list.insertBefore(bubble, next || null);
@@ -75,7 +106,8 @@
         if (!Array.isArray(messages) || !messages.every(validMessage)) throw new Error('Messages could not refresh. Reload this page.');
         const nearBottom = list.scrollHeight - list.scrollTop - list.clientHeight < 100;
         messages.forEach(message => { append(message); cursor = Math.max(cursor, message.id); });
-        if (nearBottom) list.scrollTop = list.scrollHeight;
+        if (nearBottom) { list.scrollTop = list.scrollHeight; if (newMessages) newMessages.hidden = true; }
+        else if (messages.length && newMessages) newMessages.hidden = false;
         connection.textContent = '';
       } catch (error) {
         connection.textContent = error.name === 'AbortError' || error instanceof TypeError
@@ -101,8 +133,8 @@
         const message = await response.json();
         if (!validMessage(message)) throw new Error('The server response was unexpected. Your draft is still here. Check the conversation before trying again.');
         append(message); list.scrollTop = list.scrollHeight;
-        if (input.value === draft) input.value = '';
-        feedback.textContent = owner ? 'Reply sent to the guest.' : 'Message sent to the owner.';
+        if (input.value === draft) { input.value = ''; resizeComposer(); }
+        feedback.textContent = 'Message sent. Replies will appear in this conversation.';
         feedback.dataset.state = 'sent';
         refresh();
       } catch (error) {
@@ -110,7 +142,7 @@
           ? 'The connection was interrupted. Your draft is still here. Check for your message in the conversation before pressing Send again.' : error.message;
         feedback.dataset.state = 'error';
       } finally {
-        sending = false; button.disabled = false; button.textContent = 'Send'; form.removeAttribute('aria-busy');
+        sending = false; button.disabled = false; button.textContent = sendLabel; form.removeAttribute('aria-busy');
       }
     }, true);
     const start = () => {

@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 class UtilitiesController extends Controller {
  public function index(){return view('admin.utilities.index',['charges'=>UnitUtilityCharge::with('room')->latest('period')->latest('id')->paginate(20)]);}
- public function create(){return view('admin.utilities.form',['rooms'=>Room::withCount(['tenancies as active_count'=>fn($q)=>$q->active()])->orderBy('unit_number')->orderBy('name')->get()]);}
+ public function create(){return redirect()->route('admin.bills.create');}
  public function store(Request $r){
   $d=$r->validate(['room_id'=>['required','integer','exists:rooms,id'],'period'=>['required','date_format:Y-m'],'due_date'=>['required','date'],
    'water_amount'=>['required','numeric','decimal:0,2','min:0','max:99999999.99'],'electricity_amount'=>['required','numeric','decimal:0,2','min:0','max:99999999.99']]);

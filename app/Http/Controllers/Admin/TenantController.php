@@ -61,31 +61,11 @@ class TenantController extends Controller
     }
     public function assignment(Request $request)
     {
-        $application = $request->filled('application') ? RentalApplication::where('status', 'approved')->findOrFail($request->integer('application')) : null;
-        return view('admin.tenants.assign', [
-            'application' => $application,
-            'users' => User::where('is_admin', false)->orderBy('name')->get(), 'rooms' => Room::orderBy('name')->get(),
-            'selectedUser' => $application?->user_id ?? $request->integer('user'),
-            'selectedRoom' => $application?->room_id ?? $request->integer('room'),
-        ]);
+        return redirect()->route('admin.reservations.index')->with('status', 'Units are assigned automatically when you confirm a reservation downpayment. Open the reservation to continue.');
     }
     public function assign(Request $request)
     {
-        $data = $request->validate([
-            'user_id' => ['required', 'integer', 'exists:users,id'],
-            'room_id' => ['required', 'integer', 'exists:rooms,id'],
-            'move_in_date' => ['required', 'date'],
-            'monthly_rent' => ['required', 'numeric', 'decimal:0,2', 'min:0', 'max:99999999.99'],
-            'application_id' => ['nullable', 'integer', 'exists:rental_applications,id'],
-        ]);
-        $tenancy = DB::transaction(function () use ($data) {
-            $application = ! empty($data['application_id']) ? RentalApplication::whereKey($data['application_id'])->lockForUpdate()->firstOrFail() : null;
-            if ($application && ($application->status !== 'approved' || $application->user_id !== (int) $data['user_id'] || $application->room_id !== (int) $data['room_id'])) {
-                throw ValidationException::withMessages(['application_id' => 'Choose the approved applicant and room from this application.']);
-            }
-            return Occupancy::assign((int) $data['user_id'], (int) $data['room_id'], $data['move_in_date'], Money::cents((string) $data['monthly_rent']), $application?->id);
-        }, 3);
-        return redirect()->route('admin.tenants.show', $tenancy->user_id)->with('status', 'Occupancy recorded.');
+        throw ValidationException::withMessages(['reservation' => 'Manual unit assignment is no longer available. Confirm the reservation downpayment to assign its saved unit automatically.']);
     }
     public function end(Tenancy $tenancy)
     {

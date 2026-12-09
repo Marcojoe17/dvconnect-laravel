@@ -1,9 +1,9 @@
 @extends('layouts.tenant')
-@section('title', 'Rental Payments')
+@section('title', 'Bills & Payments')
 
 @section('content')
-<div class="page-heading"><h1>Rental Payments</h1><a class="btn btn-outline" href="{{ route('tenant.payments.history') }}">Payment History</a></div>
-<form class="filter-bar" method="GET"><div><label for="type">Payment Type</label><select id="type" name="type"><option value="">All bills</option>@foreach(['rent'=>'Rent','utilities'=>'Water & Electricity','deposit'=>'Deposit','other'=>'Other'] as $key=>$label)<option value="{{ $key }}" @selected(request('type')===$key)>{{ $label }}</option>@endforeach</select></div><button class="btn btn-outline" type="submit">Filter</button></form><div class="table-scroll"><table class="tenant-table">
+<div class="page-heading"><h1>Bills & Payments</h1><a class="btn btn-outline" href="{{ route('tenant.payments.history') }}">Payment History</a></div>
+<form class="filter-bar" method="GET"><div><label for="type">Payment Type</label><select id="type" name="type"><option value="">All bills</option>@foreach(['rent'=>'Rent','utilities'=>'Water & Electricity','deposit'=>'Deposit','other'=>'Other'] as $key=>$label)<option value="{{ $key }}" @selected(request('type')===$key)>{{ $label }}</option>@endforeach</select></div><button class="btn btn-outline" type="submit">Apply Filters</button></form><div class="table-scroll"><table class="tenant-table">
     <thead><tr><th>Month / Bill</th><th>Amount Due</th><th>Amount Paid</th><th>Due Date</th><th>Status</th><th>Action</th></tr></thead>
     <tbody>
     @forelse($bills as $bill)
@@ -20,5 +20,5 @@
     </tbody>
 </table></div>
 {{ $bills->links('tenant._pagination') }}
-<a class="btn btn-tan" href="{{ route('tenant.payments.history') }}">View Payment History</a>
+
 @endsection

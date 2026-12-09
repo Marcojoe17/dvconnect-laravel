@@ -41,13 +41,14 @@ class ReservationController extends Controller {
             if($person['email']===\App\Support\FixedAdmin::EMAIL || User::whereRaw('LOWER(email) = ?',[$person['email']])->exists())
                 throw ValidationException::withMessages(["occupants.$index.email"=>'This email already has an account or is reserved. Contact the owner. Each person needs their own email.']);
         }
-        $setting=SiteSetting::find(1);
-        if (!$setting?->downpayment_cents) throw ValidationException::withMessages(['reservation'=>'The owner must configure a downpayment amount before reservations can be submitted. Please message the owner.']);
-        $record=DB::transaction(function() use($data,$setting,$room,$people,$count) {
+        if($room->is_commercial && $count!==1)throw ValidationException::withMessages(['occupant_count'=>'A commercial space uses one lease contact.']);
+        $record=DB::transaction(function() use($data,$room,$people,$count) {
             $unit=Room::whereKey($room->id)->lockForUpdate()->firstOrFail();
+            if($unit->is_commercial && $count!==1)throw ValidationException::withMessages(['occupant_count'=>'A commercial space uses one lease contact.']);
             if (!$unit->is_available || \App\Support\UnitCapacity::remaining($unit)<$count) throw ValidationException::withMessages(['occupant_count'=>'The unit does not have enough available places for this group.']);
+            if((int)$unit->price<=0)throw ValidationException::withMessages(['reservation'=>'The owner must enter a positive monthly rent for this unit before it can be reserved.']);
             $record=Reservation::create($people[0]+['room_id'=>$unit->id,'public_id'=>(string)Str::uuid(),'occupant_count'=>$count,
-                'move_in_date'=>$data['move_in_date'],'message'=>$data['message']??null,'downpayment_cents'=>$setting->downpayment_cents]);
+                'move_in_date'=>$data['move_in_date'],'message'=>$data['message']??null,'downpayment_cents'=>\App\Support\HousePolicy::downpayment($unit),'security_deposit_cents'=>\App\Support\HousePolicy::monthlyRent($unit),'rent_advance_cents'=>\App\Support\HousePolicy::monthlyRent($unit)]);
             foreach($people as $i=>$person) $record->members()->create($person+['position'=>$i+1]);
             return $record;
         },3);

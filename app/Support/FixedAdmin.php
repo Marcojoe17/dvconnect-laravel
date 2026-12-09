@@ -3,7 +3,7 @@ namespace App\Support;
 
 class FixedAdmin
 {
-    public const EMAIL = 'dvconnect@gmail.com';
+    public const EMAIL = 'dvconnect2@gmail.com';
     public const LEGACY_EMAILS = ['marcogallr@gmail.com'];
     public const NAME = 'Mrs. Evelyn';
     // The initial password is stored as a hash, never as plaintext.

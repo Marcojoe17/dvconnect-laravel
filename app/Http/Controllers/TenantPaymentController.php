@@ -19,10 +19,10 @@ class TenantPaymentController extends Controller
 
     public function index(Request $request)
     {
-        $filters = $request->validate(['type' => ['nullable', Rule::in(['rent', 'utilities', 'deposit', 'water', 'electricity', 'other'])]]);
+        $filters = $request->validate(['type' => ['nullable', Rule::in(['rent', 'combined', 'rent_advance', 'utilities', 'deposit', 'water', 'electricity', 'other'])]]);
         return view('tenant.payments.index', ['bills' => Bill::with(['payments', 'tenancy.room'])
             ->whereHas('tenancy', fn ($q) => $q->where('user_id', $request->user()->id))
-            ->when($filters['type'] ?? null, fn ($q, $type) => $type==='utilities'?$q->whereIn('type',['utilities','water','electricity']):$q->where('type', $type))->orderByDesc('period')->paginate(15)->withQueryString()]);
+            ->when($filters['type'] ?? null, fn ($q, $type) => match ($type) { 'utilities' => $q->where(fn ($sub) => $sub->whereIn('type',['utilities','water','electricity'])->orWhere(fn ($monthly) => $monthly->where('type','combined')->where(fn ($parts) => $parts->where('water_cents','>',0)->orWhere('electricity_cents','>',0)))), 'rent' => $q->whereIn('type',['rent','combined','rent_advance']), default => $q->where('type',$type) })->orderByDesc('period')->paginate(15)->withQueryString()]);
     }
 
     public function show(Request $request, int $bill)
@@ -47,9 +47,9 @@ class TenantPaymentController extends Controller
         $data = $request->validate([
             'method' => ['required', Rule::in(Payment::METHODS)],
             'amount_paid' => ['required', 'numeric', 'decimal:0,2', 'min:0.01', 'max:99999999.99'],
-            'reference_number' => ['required_unless:method,Cash', 'nullable', 'string', 'max:100'],
+            'reference_number' => ['exclude_if:method,Cash', 'required_unless:method,Cash', 'nullable', 'string', 'max:100'],
             'paid_on' => ['required', 'date', 'before_or_equal:today'],
-            'proof' => ['required_unless:method,Cash', 'nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:5120'],
+            'proof' => ['exclude_if:method,Cash', 'required_unless:method,Cash', 'nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:5120'],
             'note' => ['nullable', 'string', 'max:2000'],
         ]);
         if ($data['method'] === 'GCash' && ! \App\Models\SiteSetting::find(1)?->gcash_number) { throw ValidationException::withMessages(['method' => 'GCash is unavailable until the owner configures the receiving number.']); }
@@ -63,7 +63,7 @@ class TenantPaymentController extends Controller
                 if ($bill->has_pending || $bill->balance_cents === 0 || $cents > $bill->balance_cents) {
                     throw ValidationException::withMessages(['amount_paid' => 'This bill is paid, has a payment awaiting review, or the amount exceeds its balance.']);
                 }
-                if ($request->hasFile('proof')) { $path = $request->file('proof')->store('payment-proofs', 'local'); }
+                if ($data['method'] !== 'Cash' && $request->hasFile('proof')) { $path = $request->file('proof')->store('payment-proofs', 'local'); }
                 $payment = $bill->payments()->create([
                     'amount_cents' => $cents, 'method' => $data['method'],
                     'reference_number' => $data['reference_number'] ?? null,

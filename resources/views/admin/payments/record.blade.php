@@ -12,7 +12,7 @@
 @if($bills->isEmpty())<p class="muted">No unpaid bills are ready for cash recording in this unit.</p>@endif
 <div class="form-grid"><div class="field"><label for="amount">Amount Received (₱)</label><input id="amount" type="number" name="amount" data-cash-amount step="0.01" min="0.01" max="99999999.99" value="{{ old('amount') }}" required><small class="muted">Selecting a bill fills its remaining balance. Change this only for a partial cash payment.</small></div><div class="field"><label for="paid_on">Date Paid</label><input id="paid_on" type="date" name="paid_on" max="{{ today()->toDateString() }}" value="{{ old('paid_on', today()->toDateString()) }}" required></div>
 <div class="field full"><label for="note">Payment Coverage / Notes</label><textarea id="note" name="note" maxlength="2000" placeholder="For a downpayment or deposit, state the agreed coverage, such as damages and maintenance, and any exclusions.">{{ old('note') }}</textarea><small class="muted">A coverage note is required for deposit bills. Recording cash confirms receipt immediately.</small></div></div>
-<div class="card-actions"><button class="btn btn-primary" type="submit">Record Payment</button><a class="btn btn-outline" href="{{ route('admin.payments.index') }}">Cancel</a></div></form>
+<div class="card-actions"><button class="btn btn-primary" type="submit">Record Cash Payment</button><a class="btn btn-outline" href="{{ route('admin.payments.index') }}">Cancel</a></div></form>
 @else<p class="muted">Choose the unit first to see only that unit’s tenant bills.</p>@endif
 </section>
 @endsection

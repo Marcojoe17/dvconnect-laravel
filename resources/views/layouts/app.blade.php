@@ -20,6 +20,10 @@
 <script src="{{ asset('js/group-application.js') }}?v={{ filemtime(public_path('js/group-application.js')) }}" defer></script>
 <link rel="stylesheet" href="{{ asset('css/review-update.css') }}?v={{ filemtime(public_path('css/review-update.css')) }}">
 <script src="{{ asset('js/review-update.js') }}?v={{ filemtime(public_path('js/review-update.js')) }}" defer></script>
+<link rel="stylesheet" href="{{ asset('css/clarity-ui.css') }}?v={{ filemtime(public_path('css/clarity-ui.css')) }}">
+<script src="{{ asset('js/clarity-ui.js') }}?v={{ filemtime(public_path('js/clarity-ui.js')) }}" defer></script>
+<link rel="stylesheet" href="{{ asset('css/owner-review.css') }}?v={{ filemtime(public_path('css/owner-review.css')) }}">
+<script src="{{ asset('js/owner-review.js') }}?v={{ filemtime(public_path('js/owner-review.js')) }}" defer></script>
 </head>
 <body class="public-shell">
     <a class="skip-link" href="#public-content">Skip to content</a>

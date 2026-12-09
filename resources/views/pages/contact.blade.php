@@ -19,7 +19,7 @@
                 <dt>Email Address</dt><dd>{{ $owner['email'] }}</dd>
                 <dt>Location</dt><dd>{{ $owner['location'] }}</dd>
             </dl>
-            <div class="photo" style="margin-top:1.4rem">Map</div>
+            @include('components.dacsville-location')
         </div>
 
         <div class="card card-pad">

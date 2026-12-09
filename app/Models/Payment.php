@@ -14,6 +14,22 @@ class Payment extends Model
 
     public function bill(): BelongsTo { return $this->belongsTo(Bill::class); }
 
+    // Cash receipts on a combined invoice settle net rent first, then utilities.
+    // Advance deductions are credits, never a second cash receipt.
+    public function collectionParts(): array
+    {
+        if ($this->status !== 'confirmed') return [];
+        $bill = $this->bill;
+        if ($bill->type !== 'combined') {
+            $kind = match ($bill->type) { 'water', 'electricity', 'utilities' => 'utilities', 'rent_advance', 'rent' => 'rent', 'deposit' => 'deposit', default => 'other' };
+            return [$kind => $this->amount_cents];
+        }
+        $prior = (int) $bill->payments->where('status', 'confirmed')->filter(fn ($p) => $p->id < $this->id)->sum('amount_cents');
+        $netRent = max(0, (int) $bill->rental_cents - (int) $bill->advance_cents);
+        $rent = min($netRent, $prior + $this->amount_cents) - min($netRent, $prior);
+        return array_filter(['rent' => $rent, 'utilities' => $this->amount_cents - $rent], fn ($amount) => $amount > 0);
+    }
+
     // Shared by the admin verification screen and trusted console operations.
     public function review(bool $confirmed): void
     {

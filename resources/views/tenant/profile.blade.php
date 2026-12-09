@@ -12,7 +12,7 @@
         <div class="field"><label for="contact_number">Contact Number</label><input id="contact_number" name="contact_number" type="tel" maxlength="30" autocomplete="tel" value="{{ old('contact_number', $user->contact_number) }}" required>@error('contact_number', 'profile')<div class="error">{{ $message }}</div>@enderror</div>
         <div class="field"><label for="emergency_contact">Emergency Contact</label><input id="emergency_contact" name="emergency_contact" type="text" maxlength="190" value="{{ old('emergency_contact', $user->emergency_contact) }}">@error('emergency_contact', 'profile')<div class="error">{{ $message }}</div>@enderror</div>
     </div>
-    <div class="card-actions"><button class="btn btn-primary" type="submit">Save Profile</button><a class="btn btn-outline" href="#change-password">Change Password</a></div>
+    <div class="card-actions"><button class="btn btn-primary" type="submit">Save Profile</button></div>
 </form>
 <details id="change-password" class="card password-panel" @if($errors->getBag('password')->any()) open @endif>
     <summary>Change Password</summary>

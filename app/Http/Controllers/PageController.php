@@ -24,7 +24,7 @@ class PageController extends Controller
                 'name' => $owner?->name ?: 'DVConnect Owner',
                 'phone' => $owner?->contact_number ?: 'Use Message Owner',
                 'email' => $owner?->email ?: 'Use Message Owner',
-                'location' => 'Dacsville',
+                'location' => \App\Support\DacsvilleLocation::ADDRESS,
             ],
             'room' => request('room'),
         ]);

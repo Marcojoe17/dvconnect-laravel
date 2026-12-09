@@ -11,6 +11,9 @@ use App\Http\Middleware\EnsureAdmin;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth', EnsureAdmin::class])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/bills/monthly-context', [\App\Http\Controllers\Admin\UnitBillingController::class, 'context'])->name('bills.monthly-context');
+    Route::get('/rent-advances/new', [\App\Http\Controllers\Admin\CombinedBillingController::class, 'advanceCreate'])->name('rent-advances.create');
+    Route::post('/rent-advances', [\App\Http\Controllers\Admin\CombinedBillingController::class, 'advanceStore'])->middleware('throttle:10,1')->name('rent-advances.store');
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
     Route::resource('rooms', RoomController::class);
     Route::get('/reservations', [\App\Http\Controllers\Admin\ReservationController::class,'index'])->name('reservations.index');
@@ -20,16 +23,18 @@ Route::middleware(['auth', EnsureAdmin::class])->prefix('admin')->name('admin.')
     Route::get('/reservations/{reservation}/account', [\App\Http\Controllers\Admin\ReservationController::class,'account'])->name('reservations.account');
     Route::post('/reservations/{reservation}/account', [\App\Http\Controllers\Admin\ReservationController::class,'provision'])->middleware('throttle:6,1')->name('reservations.provision');
     Route::get('/reservations/{reservation}/account-created', [\App\Http\Controllers\Admin\ReservationController::class,'created'])->name('reservations.created');
+    Route::delete('/conversations/{conversation}', [\App\Http\Controllers\Admin\ConversationController::class,'destroy'])->name('conversations.destroy');
     Route::get('/conversations/{conversation}', [\App\Http\Controllers\Admin\ConversationController::class,'show'])->name('conversations.show');
     Route::get('/conversations/{conversation}/feed', [\App\Http\Controllers\Admin\ConversationController::class,'feed'])->middleware('throttle:60,1')->name('conversations.feed');
     Route::post('/conversations/{conversation}', [\App\Http\Controllers\Admin\ConversationController::class,'reply'])->middleware('throttle:20,1')->name('conversations.reply');
     Route::get('/tenants/assign', [TenantController::class, 'assignment'])->name('tenants.assign');
     Route::post('/tenants/assign', [TenantController::class, 'assign'])->name('tenants.assign.store');
     Route::get('/rooms/{room}/tenants', [TenantController::class, 'room'])->name('tenants.room');
+    Route::patch('/tenancies/{tenancy}/move-out', [\App\Http\Controllers\Admin\ReviewNotesController::class,'moveOut'])->name('tenancies.move-out');
     Route::post('/tenancies/{tenancy}/end', [TenantController::class, 'end'])->name('tenancies.end');
     Route::post('/tenants/{tenant}/invite', [PasswordResetController::class, 'invite'])->middleware('throttle:6,1')->name('tenants.invite');
     Route::get('/tenants/create', fn () => redirect()->route('admin.reservations.index'))->name('tenants.create');
-    Route::resource('tenants', TenantController::class)->except(['destroy','create','store']);
+    Route::resource('tenants', TenantController::class)->except(['destroy','create','store','edit','update']);
 
     Route::get('/applications', [ApplicationController::class, 'index'])->name('applications.index');
     Route::get('/applications/{application}', [ApplicationController::class, 'show'])->name('applications.show');
@@ -57,13 +62,12 @@ Route::middleware(['auth', EnsureAdmin::class])->prefix('admin')->name('admin.')
     Route::get('/announcements/new', [OperationsController::class, 'announcementCreate'])->name('announcements.create');
     Route::post('/announcements', [OperationsController::class, 'announcementStore'])->name('announcements.store');
     Route::get('/announcements/{announcement}', [OperationsController::class, 'announcementShow'])->whereNumber('announcement')->name('announcements.show');
-    Route::get('/expenses', [OperationsController::class, 'expenses'])->name('expenses.index');
-    Route::get('/expenses/new', [OperationsController::class, 'expenseCreate'])->name('expenses.create');
-    Route::post('/expenses', [OperationsController::class, 'expenseStore'])->name('expenses.store');
+    Route::get('/expenses', [\App\Http\Controllers\Admin\ReviewNotesController::class, 'expenses'])->name('expenses.index');
+    Route::get('/expenses/new', [\App\Http\Controllers\Admin\ReviewNotesController::class, 'expenseCreate'])->name('expenses.create');
+    Route::post('/expenses', [\App\Http\Controllers\Admin\ReviewNotesController::class, 'expenseStore'])->name('expenses.store');
     Route::get('/collections', [\App\Http\Controllers\Admin\CollectionReportController::class,'index'])->name('reports.collections');
-    Route::get('/unit-utilities', [\App\Http\Controllers\Admin\UtilitiesController::class,'index'])->name('utilities.index');
+    Route::get('/unit-utilities', [\App\Http\Controllers\Admin\ReviewNotesController::class,'issuedBills'])->name('utilities.index');
     Route::get('/unit-utilities/new', [\App\Http\Controllers\Admin\UtilitiesController::class,'create'])->name('utilities.create');
-    Route::post('/unit-utilities', [\App\Http\Controllers\Admin\UtilitiesController::class,'store'])->name('utilities.store');
     Route::get('/reports', [DashboardController::class, 'reports'])->name('reports.index');
     Route::get('/reports/{kind}', [DashboardController::class, 'reports'])->whereIn('kind', ['rental', 'expenses', 'occupancy', 'overdue'])->name('reports.show');
     Route::get('/inquiries', [InquiryController::class, 'index'])->name('inquiries.index');

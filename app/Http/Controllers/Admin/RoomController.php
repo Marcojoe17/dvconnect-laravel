@@ -14,7 +14,7 @@ class RoomController extends Controller
 {
     public function index()
     {
-        return view('admin.rooms.index', ['rooms' => Room::withCount(['tenancies as active_tenants_count' => fn ($q) => $q->active()])->orderBy('name')->paginate(20)]);
+        return view('admin.rooms.index', ['rooms' => Room::withCount(['tenancies as active_tenants_count' => fn ($q) => $q->active()])->orderByRaw('CASE WHEN unit_number IS NULL THEN 1 ELSE 0 END')->orderBy('unit_number')->orderBy('id')->paginate(20)]);
     }
     public function create() { return view('admin.rooms.form', ['room' => new Room]); }
     public function show(Room $room)
@@ -32,8 +32,8 @@ class RoomController extends Controller
             'unit_number' => ['required', 'integer', 'min:1', 'max:999999', Rule::unique('rooms','unit_number')->ignore($room?->id)],
             'type' => ['required', Rule::in(array_keys(Room::TYPES))],
             'price' => ['required', 'integer', 'min:0', 'max:99999999'],
-            'capacity' => ['required', 'integer', Rule::in($capacities)],
-            'bedroom_count' => ['nullable','integer','min:1','max:50'],
+            'capacity' => ['exclude_if:type,commercial', 'required', 'integer', Rule::in($capacities)],
+            'bedroom_count' => ['exclude_if:type,commercial','nullable','integer','min:1','max:50'],
             'photos_upload' => ['nullable','array','max:10'],
             'photos_upload.*' => ['image','mimes:jpg,jpeg,png','max:4096'],
             'size_sqm' => ['nullable', 'integer', 'min:1', 'max:65535'],
@@ -48,7 +48,8 @@ class RoomController extends Controller
         if(array_diff($data['amenities'] ?? [],$allowed)) throw ValidationException::withMessages(['amenities'=>'Choose amenities from the checklist.']);
         $data['amenities']=array_values($data['amenities'] ?? []);
         unset($data['photo_upload'], $data['photos_upload']);
-        if (empty($data['bedroom_count'])) $data['bedroom_count']=1;
+        if ($data['type']==='commercial') { $data['capacity']=1; $data['bedroom_count']=null; }
+        elseif (empty($data['bedroom_count'])) $data['bedroom_count']=1;
         return $data;
     }
     public function store(Request $request)

@@ -1,0 +1,26 @@
+.combined-bill-card{max-width:940px!important;margin-bottom:30px}
+.billing-step{padding-top:25px;margin-top:25px;border-top:1px solid #e0e7ed}
+.billing-step h2{display:flex;align-items:center;gap:10px;margin-bottom:20px;font-size:18px}
+.billing-step-number{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:8px;flex-shrink:0;background:#eee1c7;color:#20384b;font-size:13px}
+.bill-context{background:#eef4f8;border:1px solid #d9e5ee;border-radius:9px;padding:13px 16px;margin-top:20px;color:#415e74;font-size:13px;line-height:1.8}
+.bill-context[data-error=true]{background:#fff3f0;border-color:#efd1c9;color:#8b3929}
+.billing-step .calculation-summary{border-radius:8px;background:#eef7f2;color:#245c40;padding:12px 15px;margin:17px 0 0;font-size:14px}
+.meter-total{align-self:stretch;justify-content:center;border-radius:9px;background:#f4f7fa;padding:15px 18px}
+.meter-total .field-label{font-size:13px;color:#567084}
+.meter-total output{font-size:23px;font-weight:750;color:#20384b;display:block;margin:5px 0;letter-spacing:-.025em}
+.meter-consumption{font-size:13px;color:#506b7f;margin:17px 0 0}
+.billing-summary .tenant-table th:last-child,.billing-summary .tenant-table td:last-child,.monthly-invoice-breakdown .tenant-table th:last-child,.monthly-invoice-breakdown .tenant-table td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.bill-grand-total td,.bill-grand-total th{background:#eef4f8!important;font-weight:800;color:#20384b;font-size:16px!important}
+.bill-issue-button{width:100%;margin-top:18px;min-height:49px!important}
+.bill-calculation-error{color:#a2382a;font-size:13px;line-height:1.7}
+.bill-calculation-error:empty{display:none}
+.billing-summary>.field{margin-top:22px}
+.monthly-invoice-breakdown{margin:24px 0;padding-top:22px;border-top:1px solid #dfe6ec}
+.monthly-invoice-breakdown h2{margin-bottom:15px}
+.meter-reading-details{padding:14px 16px;border:1px solid #dbe5ed;border-radius:9px;margin:16px 0;font-size:13px;color:#496477}
+.meter-reading-details summary{cursor:pointer;font-weight:650;color:#20384b}
+.meter-reading-details h3{margin:17px 0 7px;font-size:14px}
+.meter-reading-details p{margin:0;overflow-wrap:anywhere}
+[data-meter][readonly]{background:#f0f3f6!important;color:#586d7d!important}
+@media(max-width:680px){.combined-bill-card{padding:19px!important}.billing-step{padding-top:21px;margin-top:21px}.billing-step h2{font-size:17px}.meter-total{padding:13px 15px}.meter-total output{font-size:22px}.bill-grand-total td,.bill-grand-total th{font-size:14px!important}.monthly-invoice-breakdown .tenant-table td{font-size:13px}.bill-context{padding:12px 13px;font-size:12px}}
+.combined-bill-card input[type=month]{width:100%}

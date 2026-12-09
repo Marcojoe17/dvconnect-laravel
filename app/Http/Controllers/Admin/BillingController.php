@@ -39,7 +39,7 @@ class BillingController extends Controller
     }
     public function show(Payment $payment)
     {
-        return view('admin.payments.show', ['payment' => $payment->load('bill.tenancy.room', 'bill.tenancy.user')]);
+        return redirect()->route('admin.bills.show', ['bill'=>$payment->bill_id,'payment'=>$payment->id]);
     }
     public function proof(Payment $payment)
     {
@@ -50,19 +50,21 @@ class BillingController extends Controller
     {
         $data = $request->validate(['decision' => ['required', Rule::in(['confirm', 'reject'])]]);
         $payment->review($data['decision'] === 'confirm');
-        return redirect()->route('admin.payments.show', $payment)->with('status', 'Payment '.($data['decision'] === 'confirm' ? 'confirmed' : 'rejected').'.');
+        return redirect()->route('admin.bills.show', ['bill'=>$payment->bill_id,'payment'=>$payment->id])->with('status', 'Payment '.($data['decision'] === 'confirm' ? 'confirmed' : 'rejected').'.');
     }
     public function billShow(Bill $bill)
     {
         return view('admin.payments.bill', ['bill' => $bill->load('tenancy.room', 'tenancy.user', 'payments.bill.tenancy.room', 'payments.bill.tenancy.user')]);
     }
 
-    public function createBill()
+    public function createBill(Request $request)
     {
-        return view('admin.payments.bill-form', ['tenancies' => Tenancy::with('user', 'room')->active()->get()]);
+        return view($request->query('kind') === 'other' ? 'admin.payments.other-bill-form' : 'admin.payments.bill-form', ['tenancies' => Tenancy::with('user', 'room')->active()->orderBy('room_id')->orderBy('id')->get(), 'rooms'=>Room::withCount(['tenancies as active_count'=>fn($q)=>$q->active()])->orderBy('unit_number')->orderBy('name')->get(), 'otherBill' => $request->query('kind') === 'other']);
     }
     public function storeBill(Request $request)
     {
+        if ($request->input('type') === 'combined') return app(UnitBillingController::class)->store($request);
+        if ($request->input('type') === 'rent') throw ValidationException::withMessages(['type'=>'Use Issue Tenant Bill to calculate and notify all active tenants of a unit together.']);
         $data = $request->validate([
             'tenancy_id' => ['required', 'integer', 'exists:tenancies,id'],
             'type' => ['required', Rule::in(['rent', 'deposit', 'other'])],
@@ -71,6 +73,9 @@ class BillingController extends Controller
         ]);
         DB::transaction(function () use ($data) {
             $tenancy = Tenancy::whereKey($data['tenancy_id'])->lockForUpdate()->firstOrFail();
+            if ($data['type'] === 'rent' && Bill::where('tenancy_id',$tenancy->id)->whereDate('period',$data['period'].'-01')->where('type','combined')->exists()) {
+                throw ValidationException::withMessages(['period'=>'A combined monthly bill already includes the rent for this tenant and month.']);
+            }
             $bill = $tenancy->bills()->create(['type' => $data['type'], 'title' => $data['title'],
                 'period' => $data['period'].'-01', 'due_date' => $data['due_date'], 'amount_cents' => Money::cents((string) $data['amount'])]);
             TenantNotification::create(['user_id' => $tenancy->user_id, 'title' => 'New Bill Issued', 'body' => $bill->title.': due '.$bill->due_date->format('M j, Y').'. View Rental Payments for details.']);
@@ -101,6 +106,6 @@ class BillingController extends Controller
             $payment->review(true);
             return $payment;
         }, 3);
-        return redirect()->route('admin.payments.show', $payment)->with('status', 'Cash payment recorded and confirmed.');
+        return redirect()->route('admin.bills.show', ['bill'=>$payment->bill_id,'payment'=>$payment->id])->with('status', 'Cash payment recorded and confirmed.');
     }
 }

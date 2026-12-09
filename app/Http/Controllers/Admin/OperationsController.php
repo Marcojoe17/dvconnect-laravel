@@ -34,7 +34,7 @@ class OperationsController extends Controller
         $data = $request->validate(['status' => ['required', Rule::in(['pending', 'in_progress', 'resolved'])]]);
         DB::transaction(function () use ($maintenance, $data) {
             $record = MaintenanceRequest::whereKey($maintenance->id)->lockForUpdate()->firstOrFail();
-            $allowed=match($record->status){'pending','scheduled'=>['in_progress','resolved'],'in_progress'=>['resolved'],'resolved'=>['pending'],default=>[]};
+            $allowed=match($record->status){'pending','scheduled'=>['in_progress','resolved'],'in_progress'=>['resolved'],'resolved'=>[],default=>[]};
             if(!in_array($data['status'],$allowed,true)) throw \Illuminate\Validation\ValidationException::withMessages(['status'=>'This action is not available for the current request status.']);
             if ($record->status !== $data['status']) {
                 $record->update(['status' => $data['status'], 'resolved_on' => $data['status'] === 'resolved' ? today() : null]);

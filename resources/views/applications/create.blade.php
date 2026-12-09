@@ -5,7 +5,7 @@
 <div class="narrow">
     <div class="card card-pad">
         <h1>Rental Application</h1>
-        <p class="muted">Fill out the form below to apply for a room.</p>
+        <p class="muted">Fill out the form below to apply for a unit.</p>
 
         <form method="POST" action="{{ route('applications.store') }}" enctype="multipart/form-data">
             @csrf
@@ -31,9 +31,9 @@
                     @error('emergency_contact')<div class="error">{{ $message }}</div>@enderror
                 </div>
                 <div class="field">
-                    <label for="room_id">Room Applying For</label>
+                    <label for="room_id">Unit Applying For</label>
                     <select id="room_id" name="room_id" required>
-                        <option value="" disabled @selected(! old('room_id', $selected))>Choose a room</option>
+                        <option value="" disabled @selected(! old('room_id', $selected))>Choose a unit</option>
                         @foreach($rooms as $room)
                             <option value="{{ $room->id }}" @selected((int) old('room_id', $selected) === $room->id)>
                                 {{ $room->name }} · {{ $room->type_label }} · ₱{{ number_format($room->price) }}/month

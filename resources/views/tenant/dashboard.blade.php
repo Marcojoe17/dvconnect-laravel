@@ -2,6 +2,8 @@
 @section('title', 'Dashboard')
 
 @section('content')
+<div class="quick-links" aria-label="Quick actions"><a class="quick-link" href="{{ route('tenant.payments.index') }}">@include('components.icon', ['name' => 'wallet'])<span><strong>View My Bills</strong><small>Balances & payment options</small></span><span aria-hidden="true">→</span></a><a class="quick-link" href="{{ route('tenant.maintenance.index') }}">@include('components.icon', ['name' => 'tool'])<span><strong>Request a Repair</strong><small>Report and track an issue</small></span><span aria-hidden="true">→</span></a><a class="quick-link" href="{{ route('messages.create') }}">@include('components.icon', ['name' => 'message'])<span><strong>Message Owner</strong><small>Ask a question or follow up</small></span><span aria-hidden="true">→</span></a></div>
+
 <h1>Hello, {{ \Illuminate\Support\Str::before(auth()->user()->name, ' ') }}!</h1>
 <p class="muted">Here's your overview.</p>
 @if($tenancy)

@@ -2,6 +2,7 @@
 @section('title', request()->routeIs('privacy') ? 'Privacy Policy' : 'Terms of Use')
 
 @section('content')
+<div class="container">@include('components.house-policy')</div>
 <div class="container legal">
     <nav aria-label="On this page">
         <strong>On this page</strong>
